@@ -1,0 +1,13 @@
+/* styles/scenes.css */
+/* Стили базового компонента <Scene> и общих примитивов. */
+
+.scene {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  padding: var(--section-pad-y) var(--section-pad-x);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(20px, 3vh, 40px);
+}

@@ -1,0 +1,41 @@
+/* styles/tokens.css */
+/* Design tokens — перенесены из 5P_final.html без изменений.
+   Источник истины для цветов, шрифтов и spacing-шкалы. */
+
+:root {
+  /* Палитра */
+  --paper:        #FAF7F2;
+  --paper-soft:   #F2EFE8;
+  --ink:          #14151B;
+  --ink-soft:     #2B2F3A;
+  --muted:        #6E7689;
+  --muted-soft:   #B7BCC8;
+  --rule:         #D9D6CE;
+  --navy:         #0E1B2E;
+  --navy-soft:    #16263E;
+  --navy-line:    #1F324E;
+  --carmine:      #D11F3D;
+  --carmine-soft: #E73D5C;
+  --gold-mute:    #C8B997;
+
+  /* Шрифты — ссылаются на CSS-переменные от next/font */
+  --serif: var(--font-lora), "PT Serif", Georgia, serif;
+  --sans:  var(--font-onest), "Inter", system-ui, sans-serif;
+  --mono:  var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Spacing */
+  --section-pad-x: clamp(40px, 7vw, 140px);
+  --section-pad-y: clamp(40px, 6vh, 80px);
+}
+
+/* Переопределения для тёмных сцен.
+   Применяется через класс .dark на <section class="scene">. */
+.scene.dark {
+  background: var(--navy);
+  color: var(--paper);
+  --ink:       var(--paper);
+  --ink-soft:  #D6D9E2;
+  --muted:     #8090AB;
+  --muted-soft:#3E5176;
+  --rule:      #22344F;
+}

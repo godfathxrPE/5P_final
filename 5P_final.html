@@ -1,0 +1,3332 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>5P · Защитный пакет — КВОИТ</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Onest:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* ---------- TOKENS ---------- */
+:root{
+  --paper:        #FAF7F2;
+  --paper-soft:   #F2EFE8;
+  --ink:          #14151B;
+  --ink-soft:     #2B2F3A;
+  --muted:        #6E7689;
+  --muted-soft:   #B7BCC8;
+  --rule:         #D9D6CE;
+  --navy:         #0E1B2E;
+  --navy-soft:    #16263E;
+  --navy-line:    #1F324E;
+  --carmine:      #D11F3D;
+  --carmine-soft: #E73D5C;
+  --gold-mute:    #C8B997;
+
+  --serif:  "Lora", "PT Serif", Georgia, serif;
+  --sans:   "Onest", "Inter", system-ui, sans-serif;
+  --mono:   "JetBrains Mono", ui-monospace, monospace;
+
+  --section-pad-x: clamp(40px, 7vw, 140px);
+  --section-pad-y: clamp(40px, 6vh, 80px);
+}
+
+/* ---------- RESET ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{
+  scroll-behavior:smooth;
+  scroll-snap-type: y proximity;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-weight:400;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{
+  font-size: clamp(14px, 1vw, 17px);
+  line-height:1.55;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+
+/* ---------- SECTION SHELL ---------- */
+.scene{
+  position:relative;
+  min-height:100vh;
+  width:100%;
+  padding: var(--section-pad-y) var(--section-pad-x);
+  scroll-snap-align:start;
+  overflow:hidden;
+  display:grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(20px, 3vh, 40px);
+}
+.scene.dark{
+  background:var(--navy);
+  color:var(--paper);
+  --ink:var(--paper);
+  --ink-soft:#D6D9E2;
+  --muted:#8090AB;
+  --muted-soft:#3E5176;
+  --rule:#22344F;
+}
+
+/* HEADER / FOOTER inside each scene */
+.scene-head, .scene-foot{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-family:var(--sans);
+  font-size:11px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:500;
+  position:relative;
+  z-index:5;
+}
+.scene-head .marker, .scene-foot .marker{display:flex;align-items:center;gap:14px}
+.scene-head .marker::before{
+  content:""; display:block; width:36px; height:1.5px; background:var(--carmine);
+}
+.scene-head .marker em{
+  color:var(--carmine); font-style:normal; font-weight:600; letter-spacing:0.22em;
+}
+
+/* progress dots */
+.progress{
+  display:flex; align-items:center; gap:10px; flex:1;
+  margin: 0 32px;
+  max-width:60vw;
+}
+.progress .track{
+  position:relative; flex:1; height:1px; background:var(--rule);
+}
+.progress .dots{
+  display:flex; justify-content:space-between; width:100%;
+}
+.progress .dots span{
+  display:block; width:5px; height:5px; border-radius:50%;
+  background:var(--muted-soft);
+  transform:translateY(-2px);
+}
+.progress .dots span.active{ background:var(--carmine); width:7px; height:7px; transform:translateY(-3px); }
+
+/* watermark big letters */
+.watermark{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  user-select:none;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  padding:0 var(--section-pad-x);
+  font-family:var(--serif);
+  font-weight:600;
+  font-style:italic;
+  font-size: clamp(280px, 38vw, 720px);
+  line-height:0.85;
+  letter-spacing:-0.04em;
+  color: rgba(20,21,27,0.045);
+  white-space:nowrap;
+  z-index:0;
+  overflow:hidden;
+}
+.scene.dark .watermark{ color: rgba(250,247,242,0.05); }
+.watermark.left{ justify-content:flex-start; }
+.watermark.tight{ font-size: clamp(220px, 28vw, 520px); }
+
+/* main content layer */
+.scene-body{
+  position:relative;
+  z-index:2;
+  display:grid;
+  align-items:center;
+  width:100%;
+}
+
+/* ---------- REVEAL ANIMATIONS ---------- */
+.reveal{
+  opacity:0;
+  transform: translateY(28px);
+  transition: opacity .9s cubic-bezier(.2,.65,.2,1) var(--d,0ms),
+              transform .9s cubic-bezier(.2,.65,.2,1) var(--d,0ms);
+  will-change:opacity, transform;
+}
+.scene.in .reveal{ opacity:1; transform:none; }
+
+.reveal-mask{ overflow:hidden; display:inline-block; }
+.reveal-mask > *{
+  display:inline-block;
+  transform: translateY(110%);
+  transition: transform 1s cubic-bezier(.22,.7,.2,1) var(--d,0ms);
+  will-change:transform;
+}
+.scene.in .reveal-mask > *{ transform:none; }
+
+.reveal-line{
+  display:block; height:1px; background:currentColor; opacity:.35;
+  transform-origin:left center;
+  transform: scaleX(0);
+  transition: transform 1.2s cubic-bezier(.6,.05,.2,1) var(--d,0ms);
+}
+.scene.in .reveal-line{ transform:scaleX(1); }
+
+.reveal-fade{
+  opacity:0;
+  transition: opacity 1.4s ease var(--d,0ms);
+}
+.scene.in .reveal-fade{ opacity:1; }
+
+/* ---------- TYPOGRAPHY ---------- */
+.h-display{
+  font-family:var(--serif);
+  font-weight:500;
+  font-style:normal;
+  line-height:0.96;
+  letter-spacing:-0.018em;
+  font-size: clamp(56px, 8.5vw, 152px);
+  color:var(--ink);
+}
+.h-display em{
+  font-style:italic;
+  color:var(--carmine);
+  font-weight:500;
+}
+.h-section{
+  font-family:var(--serif);
+  font-weight:500;
+  line-height:1.02;
+  letter-spacing:-0.015em;
+  font-size: clamp(40px, 5.5vw, 88px);
+}
+.h-section em{
+  font-style:italic; color:var(--carmine); font-weight:500;
+}
+.h-medium{
+  font-family:var(--serif);
+  font-weight:500;
+  line-height:1.1;
+  letter-spacing:-0.012em;
+  font-size: clamp(28px, 3.4vw, 52px);
+}
+.lede{
+  font-family:var(--sans);
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height:1.6;
+  color:var(--ink-soft);
+  font-weight:400;
+  max-width:62ch;
+}
+.kicker{
+  font-family:var(--sans);
+  font-size:11px;
+  letter-spacing:0.22em;
+  text-transform:uppercase;
+  color:var(--carmine);
+  font-weight:600;
+}
+.label{
+  font-family:var(--sans);
+  font-size:11px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:500;
+}
+.mono{
+  font-family:var(--mono);
+  font-feature-settings:"tnum" 1, "ss01" 1;
+}
+.idx{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.04em;
+  color:var(--muted);
+}
+
+/* utility row for hero markers */
+.marker-row{display:flex; align-items:center; gap:14px; color:var(--carmine); font-weight:600;
+  font-size:11px; letter-spacing:0.22em; text-transform:uppercase;}
+.marker-row::before{content:""; width:36px; height:1.5px; background:var(--carmine)}
+
+/* ---------- SCENE: HERO ---------- */
+#s-hero .scene-body{
+  align-content:center;
+  gap: clamp(24px, 3vh, 40px);
+}
+.hero-title{
+  font-family:var(--serif);
+  font-weight:500;
+  line-height:0.92;
+  letter-spacing:-0.025em;
+  font-size: clamp(64px, 11vw, 200px);
+  color:var(--paper);
+}
+.hero-title .num{
+  font-style:italic;
+  color:var(--carmine);
+  font-weight:500;
+  padding-right:0.04em;
+}
+.hero-title .word2{ font-style:italic; color:var(--paper); font-weight:500; }
+.hero-sub{
+  display:flex; gap: clamp(32px, 6vw, 80px);
+  margin-top: clamp(20px, 3vh, 40px);
+  flex-wrap:wrap;
+}
+.hero-sub > div{ max-width: 36ch; }
+.hero-sub h4{
+  font-family:var(--sans); font-weight:500; font-size:11px;
+  letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--carmine); margin:0 0 10px;
+}
+.hero-sub p{
+  font-family:var(--sans); margin:0; color:#D6D9E2;
+  font-size: clamp(14px, 1vw, 16px); line-height:1.55;
+}
+
+/* ---------- SCENE: PASSPORT ---------- */
+.passport-grid{
+  display:grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(340px, 1.4fr);
+  gap: clamp(40px, 7vw, 140px);
+  align-items:start;
+  width:100%;
+}
+.passport-rows{
+  display:flex; flex-direction:column;
+  border-top:1px solid var(--rule);
+}
+.prow{
+  display:grid; grid-template-columns: 40px 1fr 1.6fr;
+  gap: clamp(12px, 1.6vw, 24px);
+  padding: clamp(14px, 1.8vh, 22px) 0;
+  border-bottom:1px solid var(--rule);
+  align-items:baseline;
+}
+.prow .idx{ color:var(--muted); }
+.prow .key{
+  font-family:var(--serif); font-size: clamp(18px, 1.6vw, 24px);
+  font-style:italic; color:var(--ink-soft); font-weight:500;
+}
+.prow .val{
+  font-family:var(--sans); font-size: clamp(14px, 1.05vw, 17px);
+  color:var(--ink); line-height:1.5;
+}
+.prow .val em{ color:var(--carmine); font-style:normal; font-weight:600; }
+
+/* ---------- SCENE: METRIC ---------- */
+.metric-stage{
+  display:grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(40px, 7vw, 120px);
+  width:100%; align-items:center;
+}
+.metric-score{
+  font-family:var(--serif);
+  font-weight:500;
+  line-height:0.88;
+  letter-spacing:-0.04em;
+  font-size: clamp(180px, 26vw, 440px);
+  color:var(--ink);
+  display:flex; align-items:baseline;
+  position:relative;
+}
+.metric-score .of{
+  font-style:italic; font-size:0.22em; color:var(--muted);
+  margin-left:0.1em; letter-spacing:0; font-weight:400;
+}
+.metric-score .slash{
+  font-size: 0.22em; color:var(--muted-soft); margin: 0 0.04em; font-weight:300;
+}
+
+.quadrant{
+  position:relative;
+  width:100%;
+  aspect-ratio: 1 / 1;
+  max-width: 420px;
+  border:1px solid var(--rule);
+}
+.quadrant::before, .quadrant::after{
+  content:""; position:absolute; background:var(--rule);
+}
+.quadrant::before{ left:0; right:0; top:50%; height:1px; }
+.quadrant::after { top:0; bottom:0; left:50%; width:1px; }
+.quadrant .cell{
+  position:absolute; padding:14px 16px;
+  display:flex; flex-direction:column;
+  font-family:var(--sans); font-size:11px;
+  letter-spacing:0.16em; text-transform:uppercase;
+  color:var(--muted); gap:6px;
+}
+.quadrant .cell .name{font-weight:500}
+.quadrant .cell .desc{
+  font-size:10px; letter-spacing:0.08em; text-transform:none; color:var(--muted);
+}
+.q-tl{ top:0; left:0; }
+.q-tr{ top:0; right:0; align-items:flex-end; text-align:right; }
+.q-bl{ bottom:0; left:0; }
+.q-br{ bottom:0; right:0; align-items:flex-end; text-align:right; color:var(--carmine); }
+.q-br .name{ font-weight:700 }
+.quadrant .pin{
+  position:absolute;
+  width:14px; height:14px; border-radius:50%;
+  background:var(--carmine);
+  top:18%; right:20%;
+  box-shadow: 0 0 0 6px rgba(209,31,61,0.12);
+  transform-origin:center;
+}
+.quadrant .pin .pin-label{
+  position:absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family:var(--sans); font-size:10.5px;
+  letter-spacing:0.16em; text-transform:uppercase;
+  color:var(--carmine); font-weight:600;
+  white-space:nowrap;
+}
+.quadrant .axis-x, .quadrant .axis-y{
+  position:absolute; font-family:var(--sans); font-size:10px;
+  letter-spacing:0.18em; text-transform:uppercase; color:var(--muted);
+}
+.quadrant .axis-x{ bottom:-26px; left:50%; transform:translateX(-50%); }
+.quadrant .axis-y{ left:-30px; top:50%; transform: rotate(-90deg) translateX(0); transform-origin:left top; }
+
+/* pin sits in top-right "Лучший" cell — label placed below pin to avoid collision */
+.quadrant .pin{ top:30%; right:28%; }
+.quadrant .pin .pin-label{
+  left:50%; right:auto;
+  top: calc(100% + 10px); transform: translateX(-50%);
+}
+
+/* ---------- SCENE: SECTION DIVIDER ---------- */
+.divider .scene-body{
+  align-content:center;
+  grid-template-columns: minmax(120px, 0.4fr) 1fr;
+  gap: clamp(40px, 8vw, 160px);
+}
+.divider .index-block{
+  font-family:var(--serif);
+  display:flex; flex-direction:column;
+  gap: clamp(8px, 1vh, 14px);
+}
+.divider .index-block .big{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(120px, 16vw, 260px); line-height:0.86;
+  color:var(--carmine); letter-spacing:-0.02em;
+}
+.divider .index-block .of{
+  font-family:var(--mono); font-size:13px; color:var(--muted-soft);
+  letter-spacing:0.06em; margin-top:6px;
+}
+.divider .h-section{
+  color:var(--paper);
+}
+.divider .h-section em{ color:var(--carmine-soft); }
+.divider .lede{ color:#D6D9E2; margin-top: clamp(20px, 3vh, 36px); max-width: 52ch; }
+
+/* ---------- SCENE: POSITION TABLE ---------- */
+.indicator-table{
+  display:grid;
+  grid-template-columns: 40px 1.6fr 0.5fr 1.4fr;
+  width:100%;
+  border-top:1px solid var(--rule);
+}
+.indicator-table .th, .indicator-table .td{
+  padding: 14px clamp(8px, 1vw, 18px) 14px 0;
+  border-bottom:1px solid var(--rule);
+  font-family:var(--sans); font-size: clamp(12.5px, 0.95vw, 15px);
+  line-height:1.45;
+  display:flex; align-items:flex-start;
+}
+.indicator-table .th{
+  font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase;
+  color:var(--muted); font-weight:500; padding-bottom:10px; padding-top:0;
+}
+.indicator-table .td.num{ color:var(--muted); font-family:var(--mono); font-size:12px; padding-top:16px; }
+.indicator-table .td.status{
+  font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600;
+  white-space:nowrap;
+  color:#1F7A4E;
+}
+.indicator-table .td.status.weak{ color:#B58A1F; }
+.indicator-table .td.status.miss{ color:var(--carmine); }
+.indicator-table .td .check{ color:#2A8B57; margin-right:8px; font-weight:700; }
+.indicator-table .td.status.weak .check{ color:#B58A1F; }
+.indicator-table .td.proof{ color:var(--ink-soft); font-style:italic; font-family:var(--serif); font-weight:500; font-size: clamp(13px, 1vw, 16px); }
+
+.section-stage{
+  display:grid; grid-template-rows: auto auto 1fr;
+  gap: clamp(20px, 3vh, 40px);
+  width:100%;
+}
+.section-stage .head{
+  display:flex; justify-content:space-between; align-items:flex-end;
+  gap: 40px; flex-wrap:wrap;
+}
+.section-stage .head .left{ max-width:60ch; }
+
+/* summary line under indicator tables */
+.summary-strip{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(20px, 2.5vw, 48px);
+  padding-top: clamp(16px, 2vh, 28px);
+}
+.summary-strip .cell{
+  display:flex; flex-direction:column; gap:8px;
+  border-left:1.5px solid var(--carmine);
+  padding-left: 16px;
+}
+.summary-strip .cell .label{ color:var(--muted); }
+.summary-strip .cell .val{
+  font-family:var(--serif); font-size: clamp(22px, 2.4vw, 38px);
+  line-height:1.05; color:var(--ink); font-weight:500;
+}
+.summary-strip .cell .val em{ font-style:italic; color:var(--carmine); }
+
+/* ---------- SCENE: PERSPECTIVE PRIZE ---------- */
+.prize-stage{
+  display:grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(40px, 6vw, 100px);
+  width:100%; align-items:center;
+}
+.prize-quote{
+  font-family:var(--serif); font-weight:500;
+  font-size: clamp(28px, 3.4vw, 56px);
+  line-height:1.12; letter-spacing:-0.012em;
+  color:var(--ink);
+}
+.prize-quote em{ font-style:italic; color:var(--carmine); }
+.prize-quote .q-mark{
+  display:block; font-size:1.4em; color:var(--carmine); line-height:0.6;
+  font-style:italic; margin-bottom:0.05em;
+}
+.prize-attribution{
+  margin-top: clamp(20px, 3vh, 36px);
+  font-family:var(--sans); color:var(--muted);
+  font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+}
+.prize-result{
+  border-left:1.5px solid var(--carmine);
+  padding-left: 24px;
+  display:flex; flex-direction:column; gap:14px;
+}
+.prize-result .label{ color:var(--carmine); }
+.prize-result h4{
+  font-family:var(--serif); font-weight:500; margin:0;
+  font-size: clamp(22px, 2.2vw, 34px); line-height:1.15; color:var(--ink);
+}
+.prize-result p{
+  margin:0; color:var(--ink-soft); font-size: clamp(13.5px, 1vw, 16px); line-height:1.55;
+}
+
+/* ---------- SCENE: PLOY TABLE ---------- */
+.ploy-table{
+  display:grid;
+  grid-template-columns: 50px 1.4fr 0.7fr 2fr 0.7fr;
+  border-top:1px solid var(--rule);
+  width:100%;
+}
+.ploy-table .th, .ploy-table .td{
+  padding: 14px 16px 14px 0;
+  border-bottom:1px solid var(--rule);
+  font-family:var(--sans); font-size: clamp(12.5px, 0.95vw, 14.5px);
+  line-height:1.5; display:flex; align-items:flex-start;
+}
+.ploy-table .th{
+  font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted);
+  font-weight:500; padding-top:0; padding-bottom:10px;
+}
+.ploy-table .td.num{ font-family:var(--mono); color:var(--muted); font-size:11.5px; padding-top:16px; }
+.ploy-table .td.name{ font-family:var(--serif); font-style:italic; font-weight:500; font-size: clamp(14px, 1.05vw, 17px); color:var(--ink); }
+.ploy-table .td.status{
+  font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; font-weight:600;
+}
+.ploy-table .td.status.hi{ color:#2A8B57; }
+.ploy-table .td.status.mid{ color:#B58A1F; }
+.ploy-table .td.status.rsv{ color:var(--muted); }
+.ploy-table .td.eff{
+  font-family:var(--mono); font-size:11px; letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--ink-soft);
+}
+
+/* ---------- SCENE: PATTERN ---------- */
+.pattern-grid{
+  display:grid; grid-template-columns: 1fr 1fr;
+  gap: clamp(20px, 2.5vw, 36px);
+  width:100%;
+}
+.pattern-card{
+  border:1px solid var(--rule);
+  padding: clamp(20px, 2vw, 32px);
+  display:flex; flex-direction:column; gap:14px;
+  background:var(--paper);
+  position:relative;
+}
+.pattern-card .kicker{ color:var(--carmine); }
+.pattern-card .quote{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(15px, 1.2vw, 19px); line-height:1.45; color:var(--ink);
+  border-left:2px solid var(--carmine); padding-left:16px;
+}
+.pattern-card .reply{
+  font-family:var(--sans); color:var(--ink-soft); font-size: clamp(13px, 0.95vw, 15px); line-height:1.55;
+}
+.pattern-card .verdict{
+  font-family:var(--sans); font-weight:600; font-size:11px; letter-spacing:0.18em;
+  text-transform:uppercase; color:#2A8B57; margin-top:auto;
+}
+
+/* ---------- SCENE: PLAN ---------- */
+.plan-stage{ width:100%; display:grid; gap: clamp(20px, 3vh, 36px); }
+.tacts{
+  display:grid; grid-template-columns: repeat(4, 1fr);
+  border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+}
+.tact{
+  padding: clamp(20px, 2vw, 32px) clamp(16px, 1.4vw, 24px);
+  border-right:1px solid var(--rule);
+  display:flex; flex-direction:column; gap:14px;
+  position:relative;
+}
+.tact:last-child{ border-right:none; }
+.tact .label{ color:var(--muted); }
+.tact .num{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(40px, 4vw, 64px); line-height:1; color:var(--ink);
+}
+.tact .num em{ color:var(--carmine); font-style:italic; }
+.tact .planfact{
+  display:flex; flex-direction:column; gap:6px;
+  font-family:var(--mono); font-size:11px; letter-spacing:0.06em; color:var(--muted);
+}
+.tact .planfact strong{ color:var(--ink); font-weight:500; }
+.tact .delta{
+  margin-top:auto;
+  font-family:var(--sans); font-size:11px; letter-spacing:0.16em; text-transform:uppercase;
+  font-weight:600;
+}
+.tact .delta.minus{ color:var(--carmine); }
+.tact .delta.plus { color:#2A8B57; }
+.tact .desc{
+  font-family:var(--sans); color:var(--ink-soft); font-size: clamp(13px, 0.95vw, 15px); line-height:1.5;
+}
+
+/* control points strip */
+.kt-row{
+  display:grid; grid-template-columns: repeat(4, 1fr);
+  gap: clamp(16px, 1.6vw, 32px);
+}
+.kt{
+  display:flex; flex-direction:column; gap:10px;
+  padding: 16px 0; border-top:1.5px solid var(--rule);
+}
+.kt.green{ border-top-color:#2A8B57; }
+.kt.yellow{ border-top-color:#C8941F; }
+.kt .label{ color:var(--muted); font-family:var(--mono); letter-spacing:0.08em; }
+.kt h5{ margin:0; font-family:var(--serif); font-weight:500; font-size: clamp(15px, 1.15vw, 18px); line-height:1.3; color:var(--ink); }
+.kt .verdict{ font-family:var(--sans); font-size:11px; letter-spacing:0.18em; text-transform:uppercase; font-weight:600; }
+.kt.green .verdict{ color:#2A8B57; }
+.kt.yellow .verdict{ color:#C8941F; }
+
+/* ---------- SCENE: STRENGTHEN / WEAKEN ---------- */
+.sw-grid{
+  display:grid; grid-template-columns: 1fr 1px 1fr;
+  gap: clamp(30px, 4vw, 80px);
+  width:100%;
+}
+.sw-divider{ background:var(--rule); height:100%; }
+.sw-col h3{
+  font-family:var(--serif); font-weight:500;
+  font-size: clamp(28px, 3vw, 48px); line-height:1.04;
+  margin:0 0 clamp(20px, 3vh, 36px);
+}
+.sw-col.minus h3 em{ color:var(--carmine); font-style:italic; }
+.sw-col.plus  h3 em{ color:#2A8B57; font-style:italic; }
+.sw-list{ display:flex; flex-direction:column; gap: clamp(14px, 1.8vh, 22px); }
+.sw-item{
+  display:grid; grid-template-columns: 36px 1fr; gap:16px;
+  padding-bottom: clamp(14px, 1.8vh, 22px); border-bottom:1px solid var(--rule);
+}
+.sw-item:last-child{ border-bottom:none; }
+.sw-item .n{
+  font-family:var(--mono); font-size:11px; color:var(--carmine); padding-top:3px; letter-spacing:0.04em;
+}
+.sw-item p{ margin:0; color:var(--ink-soft); font-size: clamp(13.5px, 1vw, 16px); line-height:1.55; }
+.sw-item p strong{ color:var(--ink); font-weight:600; }
+
+/* ---------- SCENE: FINAL SCORECARD ---------- */
+.scorecard{
+  display:grid; grid-template-columns: repeat(5, 1fr);
+  width:100%;
+  border-top:1px solid var(--navy-line);
+  border-bottom:1px solid var(--navy-line);
+}
+.scoreitem{
+  padding: clamp(28px, 3vh, 48px) clamp(20px, 1.6vw, 32px);
+  border-right:1px solid var(--navy-line);
+  display:flex; flex-direction:column; gap:18px;
+}
+.scoreitem:last-child{ border-right:none; }
+.scoreitem .name{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(22px, 2vw, 32px); color:var(--paper);
+}
+.scoreitem .score{
+  font-family:var(--serif); font-weight:500;
+  font-size: clamp(60px, 6.5vw, 110px); line-height:1; letter-spacing:-0.03em;
+  color:var(--carmine-soft); display:flex; align-items:baseline;
+}
+.scoreitem .score .of{ font-size:0.32em; color:#7A8AA3; margin-left:6px; font-style:italic; font-weight:400; }
+.scoreitem p{ margin:0; font-family:var(--sans); font-size: clamp(12.5px, 0.95vw, 14.5px); line-height:1.5; color:#C0C8D8; }
+
+/* ---------- SCENE: FINALE ---------- */
+.finale .scene-body{
+  align-content:center; gap: clamp(20px, 3vh, 40px);
+}
+.finale-title{
+  font-family:var(--serif); font-weight:500;
+  font-size: clamp(56px, 7.5vw, 132px);
+  line-height:0.96; letter-spacing:-0.02em;
+  color:var(--paper); max-width: 18ch;
+}
+.finale-title em{ font-style:italic; color:var(--carmine); }
+.finale-foot{
+  display:flex; justify-content:space-between; align-items:flex-end;
+  gap: clamp(30px, 4vw, 80px); flex-wrap:wrap;
+  margin-top: clamp(30px, 4vh, 60px);
+  padding-top: clamp(24px, 3vh, 36px);
+  border-top:1px solid var(--navy-line);
+  color:#9BA8C2;
+}
+.finale-foot .col{ display:flex; flex-direction:column; gap:8px; max-width:32ch; }
+.finale-foot .col h5{ margin:0; font-family:var(--sans); font-weight:500;
+  font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--carmine);}
+.finale-foot .col p{ margin:0; color:#C0C8D8; font-size: clamp(13.5px, 1vw, 16px); line-height:1.5; }
+.finale-foot .col p em{ color:var(--paper); font-style:italic; }
+
+/* big watermark for finale - softer */
+.finale .watermark{
+  font-style:normal; font-weight:500;
+  font-size: clamp(180px, 22vw, 360px);
+  color: rgba(250,247,242,0.04);
+}
+
+/* ============================================================ */
+/* HORIZONTAL PIN-SCENE — переопределяет базовый .scene          */
+/* Каждый кадр = отдельный полноэкранный слайд, прокрутка        */
+/* вертикальная → горизонтальный pan по track                    */
+/* ============================================================ */
+.scene.pin-scene{
+  display:block;
+  padding:0;
+  gap:0;
+  overflow:visible;
+  min-height:auto;
+  --frame-step: 60vh;
+  height: calc( 100vh + (var(--frame-count) - 1) * var(--frame-step) );
+}
+.pin-stage{
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: inherit;
+}
+.scene.pin-scene.dark .pin-stage{ color: var(--paper); }
+.pin-head{
+  position: absolute; top: 0; left: 0; right: 0;
+  display:flex; justify-content:space-between; align-items:center;
+  padding: clamp(28px, 4vh, 56px) var(--section-pad-x) 0;
+  z-index:6;
+  font-family:var(--sans); font-size:11px; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--muted); font-weight:500;
+  pointer-events:none;
+}
+.pin-head .marker{ display:flex; align-items:center; gap:14px; }
+.pin-head .marker::before{
+  content:""; display:block; width:36px; height:1.5px; background:var(--carmine);
+}
+.pin-head .marker em{ color:var(--carmine); font-style:normal; font-weight:600; letter-spacing:0.22em; }
+.pin-head .counter{
+  font-family:var(--mono); font-size:13px; letter-spacing:0.06em;
+  color:var(--ink); display:flex; align-items:baseline; gap:6px;
+}
+.pin-head .counter .now{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(36px, 3.8vw, 56px); line-height:1;
+  color:var(--carmine); letter-spacing:-0.02em;
+}
+.pin-head .counter .of{ color:var(--muted); font-size:13px; }
+
+.pin-track{
+  position: absolute; top: 0; left: 0;
+  display:flex;
+  height: 100vh;
+  width: calc(var(--frame-count) * 100vw);
+  will-change: transform;
+  transition: transform 80ms linear;
+  z-index:1;
+}
+.pin-frame{
+  flex: 0 0 100vw;
+  height:100%;
+  padding: clamp(96px, 13vh, 140px) var(--section-pad-x) clamp(80px, 11vh, 120px);
+  display:grid;
+  grid-template-columns: minmax(220px, 0.6fr) 1.4fr;
+  gap: clamp(40px, 7vw, 120px);
+  align-items:center;
+  position:relative;
+  overflow:hidden;
+}
+.pin-frame.intro{
+  grid-template-columns: 1fr;
+  align-items:center;
+  text-align:left;
+  padding-right: clamp(80px, 14vw, 240px);
+}
+.pin-frame .frame-left{
+  display:flex; flex-direction:column; gap:14px;
+  align-self:center;
+}
+.pin-frame .frame-label{
+  font-family:var(--sans); font-size:11px; letter-spacing:0.22em;
+  text-transform:uppercase; color:var(--muted); font-weight:600;
+}
+.pin-frame .frame-number{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(160px, 22vw, 360px);
+  line-height:0.86; letter-spacing:-0.03em;
+  color: var(--carmine);
+  display:flex; align-items:flex-end; gap:14px;
+}
+.pin-frame .frame-number .of{
+  font-family:var(--mono); font-style:normal; font-weight:400;
+  font-size: clamp(14px, 1vw, 18px);
+  letter-spacing:0.06em; color:var(--muted-soft);
+  margin-bottom: clamp(20px, 3vh, 36px);
+}
+.pin-frame .frame-content{
+  display:flex; flex-direction:column;
+  gap: clamp(20px, 3vh, 36px);
+  max-width: 58ch;
+}
+.pin-frame .frame-status{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--sans); font-size:11px;
+  letter-spacing:0.22em; text-transform:uppercase; font-weight:600;
+  padding: 9px 16px;
+  border:1.5px solid currentColor;
+  border-radius:999px;
+  width:fit-content;
+}
+.pin-frame .frame-status.ok  { color:#2A8B57; }
+.pin-frame .frame-status.warn{ color:#C8941F; }
+.pin-frame .frame-status.miss{ color:var(--carmine); }
+.pin-frame .frame-status.rsv { color:var(--muted); }
+.pin-frame .frame-meta{
+  display:flex; flex-wrap:wrap; gap:14px; align-items:center;
+}
+.pin-frame .frame-rating{
+  font-family:var(--sans); font-size:11px; letter-spacing:0.22em;
+  text-transform:uppercase; color:var(--muted); font-weight:500;
+}
+.pin-frame .frame-rating strong{
+  color:var(--ink); font-weight:600; margin-left:4px;
+}
+.pin-frame .frame-rating.hi strong{ color:#2A8B57; }
+.pin-frame .frame-rating.mid strong{ color:#C8941F; }
+.pin-frame .frame-rating.rsv strong{ color:var(--muted); }
+.pin-frame .frame-rating.imp strong{ color:var(--carmine); }
+.pin-frame .frame-title{
+  font-family:var(--serif); font-weight:500;
+  line-height:0.98; letter-spacing:-0.018em;
+  font-size: clamp(42px, 5.5vw, 92px);
+  color:var(--ink);
+  margin:0;
+}
+.pin-frame .frame-title em{ font-style:italic; color:var(--carmine); font-weight:500; }
+.pin-frame .frame-proof{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(20px, 1.6vw, 28px);
+  line-height:1.36; color:var(--ink-soft);
+  border-left: 2px solid var(--carmine);
+  padding-left:22px;
+  margin:0;
+  max-width:46ch;
+}
+.pin-frame .frame-lede{
+  font-family:var(--sans); color:var(--ink-soft);
+  font-size: clamp(15px, 1.1vw, 18px); line-height:1.55;
+  max-width:52ch; margin:0;
+}
+
+/* per-frame reveal — one-shot: once a frame becomes active it stays «seen» */
+.pin-frame .reveal{
+  opacity:0;
+  transform: translateY(24px);
+  transition:
+    opacity .9s cubic-bezier(.2,.65,.2,1) var(--d, 0ms),
+    transform .9s cubic-bezier(.2,.65,.2,1) var(--d, 0ms);
+}
+.pin-frame.seen .reveal{ opacity:1; transform:none; }
+.pin-frame.intro .reveal{ opacity:1; transform:none; }
+
+/* big watermark behind each frame */
+.pin-frame .frame-bg{
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:flex-end;
+  padding: 0 calc(var(--section-pad-x) * 0.5);
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(280px, 36vw, 620px); line-height:0.8;
+  color: rgba(20,21,27,0.03);
+  pointer-events:none; user-select:none;
+  z-index:0; overflow:hidden; white-space:nowrap;
+}
+.pin-frame .frame-content,
+.pin-frame .frame-left { position:relative; z-index:2; }
+
+/* footer with progress bar */
+.pin-foot{
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 0 var(--section-pad-x) clamp(24px, 4vh, 48px);
+  z-index:6;
+  display:grid;
+  grid-template-columns: minmax(160px, auto) 1fr minmax(120px, auto);
+  gap: clamp(20px, 3vw, 48px);
+  align-items:center;
+  font-family:var(--sans); font-size:11px; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--muted); font-weight:500;
+  pointer-events:none;
+}
+.pin-foot .progress-track{
+  position:relative; height:1.5px; background:var(--rule);
+}
+.pin-foot .progress-track .fill{
+  position:absolute; top:0; left:0; bottom:0;
+  background: var(--carmine);
+  width:0%;
+  transition: width 100ms linear;
+}
+.pin-foot .progress-track .ticks{
+  position:absolute; inset:-3px 0; display:flex;
+  justify-content:space-between; pointer-events:none;
+}
+.pin-foot .progress-track .ticks span{
+  width:1px; height:7px; background:var(--rule);
+}
+.pin-foot .progress-track .ticks span.active{ background:var(--carmine); height:9px; }
+.pin-foot .right{ text-align:right; color:var(--ink); font-family:var(--mono); font-size:13px; letter-spacing:0.04em; }
+
+/* responsive: collapse pin-frame to vertical layout on small screens */
+@media (max-width: 900px){
+  .scene.pin-scene{ --frame-step: 40vh; }
+  .pin-frame{
+    grid-template-columns: 1fr;
+    align-content:center;
+    gap: clamp(20px, 3vh, 32px);
+  }
+  .pin-frame .frame-number{ font-size: clamp(120px, 30vw, 200px); }
+  .pin-frame .frame-title{ font-size: clamp(34px, 9vw, 56px); }
+}
+
+/* ============================================================ */
+/* TASK 1 — PASSPORT: per-letter reveal on hover                 */
+/* ============================================================ */
+.passport-rows .hover-hint{
+  font-family:var(--sans); font-size:11px; letter-spacing:0.22em;
+  text-transform:uppercase; color:var(--muted); font-weight:500;
+  margin:0 0 16px; padding-bottom:8px;
+  display:inline-flex; align-items:center; gap:10px;
+}
+.passport-rows .hover-hint::before{
+  content:""; display:block; width:24px; height:1px; background:var(--carmine);
+}
+.passport-rows .prow{
+  cursor: default;
+  transition: background-color .35s ease;
+}
+.passport-rows .prow .key{
+  cursor: pointer;
+  transition: color .25s ease, transform .35s ease;
+  position:relative;
+  user-select:none;
+}
+.passport-rows .prow .key::after{
+  content:""; position:absolute;
+  left:0; bottom:-2px; width:0; height:1px;
+  background:var(--carmine);
+  transition: width .45s cubic-bezier(.4,.0,.2,1);
+}
+.passport-rows .prow.armed .key{ color:var(--carmine); }
+.passport-rows .prow.armed .key::after{ width:100%; }
+.passport-rows .prow.armed{ background:rgba(209,31,61,0.025); }
+.passport-rows .prow.armed .idx{ color:var(--carmine); }
+
+.passport-rows .prow .val .char,
+.passport-rows .prow .val .space{
+  display:inline-block;
+  opacity:0;
+  transform: translateY(6px);
+  transition:
+    opacity .36s cubic-bezier(.2,.65,.2,1),
+    transform .36s cubic-bezier(.2,.65,.2,1);
+  transition-delay: calc(var(--ci, 0) * 24ms);
+}
+.passport-rows .prow .val .space{ width: 0.27em; }
+.passport-rows .prow:hover .val .char,
+.passport-rows .prow:hover .val .space{
+  opacity:1; transform:none;
+}
+.passport-rows .prow:not(:hover) .val .char,
+.passport-rows .prow:not(:hover) .val .space{
+  transition-delay: 0ms;  /* on un-hover — fade out together, no stagger out */
+}
+.passport-rows .prow .val em{
+  font-style:normal; color:var(--carmine); font-weight:600;
+}
+.passport-rows .prow:hover .val em .char{ font-weight:600; color:var(--carmine); }
+
+/* ============================================================ */
+/* TASK 2 — QUADRANT: contrast, hover, pulsing pin (DEPRECATED)  */
+/* ============================================================ */
+.quadrant{ display:none; } /* replaced by .matrix */
+
+/* ============================================================ */
+/* MATRIX — premium SVG quadrant chart                          */
+/* ============================================================ */
+.matrix{
+  --m-size: clamp(340px, 36vw, 480px);
+  position: relative;
+  width: var(--m-size);
+  height: var(--m-size);
+  margin: 24px 36px 36px 36px;
+}
+.matrix__frame{
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  background:
+    linear-gradient(135deg, rgba(20,21,27,0.018) 0%, rgba(20,21,27,0) 60%);
+}
+.matrix__svg{
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  overflow: visible;
+}
+.matrix__svg .axis-line  { stroke: var(--ink-soft); stroke-width: 0.75; opacity: 0.55; }
+.matrix__svg .micro-grid { stroke: var(--ink-soft); stroke-width: 0.5; opacity: 0.18; }
+.matrix__svg .tick       { stroke: var(--ink-soft); stroke-width: 1; opacity: 0.8; }
+.matrix__svg .trajectory{
+  stroke: var(--carmine);
+  stroke-width: 1.2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 4 7;
+  stroke-dashoffset: 320;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 1.9s cubic-bezier(.4,0,.2,1) 600ms,
+    opacity .8s ease 600ms;
+}
+.scene.in .matrix__svg .trajectory{ stroke-dashoffset: 0; opacity: 0.7; }
+.matrix__svg .traj-origin{
+  fill: var(--ink-soft);
+  opacity: 0;
+  transition: opacity .5s ease 400ms;
+}
+.scene.in .matrix__svg .traj-origin{ opacity: 0.55; }
+
+.matrix__label{
+  position: absolute;
+  display: flex; flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  max-width: 46%;
+  font-family: var(--sans);
+}
+.matrix__label .num{
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.matrix__label .name{
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(15px, 1.1vw, 18px);
+  color: var(--ink-soft);
+  letter-spacing: -0.005em;
+  line-height: 1;
+}
+.matrix__label .desc{
+  font-family: var(--sans);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  font-weight: 400;
+}
+.matrix__label.tl{ top: 18px; left: 20px; }
+.matrix__label.tr{ top: 18px; right: 20px; align-items: flex-end; text-align: right; }
+.matrix__label.bl{ bottom: 18px; left: 20px; }
+.matrix__label.br{ bottom: 18px; right: 20px; align-items: flex-end; text-align: right; }
+.matrix__label.tr .name{ color: var(--carmine); font-weight: 600; font-style: italic; }
+.matrix__label.tr .num { color: var(--carmine); }
+
+.matrix__svg .pin-dot{
+  fill: var(--carmine);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 3px 8px rgba(209,31,61,0.45));
+}
+.matrix__svg .ring{
+  fill: none;
+  stroke: var(--carmine);
+  stroke-width: 1.6;
+  opacity: 0;
+  animation: matrixRing 2.6s cubic-bezier(.34,.16,.45,1) infinite;
+}
+.matrix__svg .ring.r2{ animation-delay: 0.86s; }
+.matrix__svg .ring.r3{ animation-delay: 1.73s; }
+@keyframes matrixRing{
+  0%   { r: 6;  opacity: 0.85; stroke-width: 1.8; }
+  90%, 100% { r: 36; opacity: 0; stroke-width: 0.5; }
+}
+
+.matrix__pin-tag{
+  position: absolute;
+  font-family: var(--sans);
+  display: flex; flex-direction: column;
+  gap: 4px; align-items: flex-start;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity .9s ease 2200ms,
+    transform .9s cubic-bezier(.2,.65,.2,1) 2200ms;
+}
+.scene.in .matrix__pin-tag{ opacity:1; transform: none; }
+.matrix__pin-tag .coord{
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.matrix__pin-tag .lab{
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--carmine);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.matrix__pin-tag .lab::before{
+  content:""; display:inline-block;
+  width: 14px; height: 1px; background: var(--carmine);
+  margin-right: 8px; vertical-align: middle;
+}
+.matrix__axis{
+  position: absolute;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.matrix__axis--x{ bottom: -28px; left: 50%; transform: translateX(-50%); }
+.matrix__axis--y{
+  left: -28px; top: 50%;
+  transform-origin: 0 0;
+  transform: translate(0, -50%) rotate(-90deg);
+  white-space: nowrap;
+}
+.matrix__axis em{
+  font-style: italic; color: var(--ink-soft); font-weight: 500;
+  font-family: var(--serif); letter-spacing: 0; text-transform: none;
+}
+
+/* ============================================================ */
+/* FOCUS CARD — slide 14: interactive item selector             */
+/* ============================================================ */
+.focus-body{
+  display: grid !important;
+  grid-template-rows: auto 1fr auto !important;
+  gap: clamp(20px, 3vh, 36px);
+  width: 100%;
+  align-items: stretch;
+}
+.focus-top{ text-align: left; }
+.focus-title{
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-size: clamp(56px, 7vw, 124px);
+  color: var(--ink);
+  margin: 12px 0 0;
+}
+.focus-title em{ font-style: italic; color: var(--carmine); font-weight: 500; }
+.focus-stage-row{
+  display: grid;
+  grid-template-columns: minmax(140px, 0.6fr) 1.6fr minmax(120px, 0.45fr);
+  gap: clamp(28px, 4vw, 80px);
+  align-items: center;
+  position: relative;
+}
+.focus-side{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  transition: opacity .55s ease, transform .55s cubic-bezier(.2,.65,.2,1);
+  font-family: var(--sans);
+}
+.focus-side--minus{ align-items: flex-end; text-align: right; }
+.focus-side.dim{ opacity: 0.22; transform: scale(0.92); }
+.focus-side .big{
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(120px, 16vw, 240px);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  display: block;
+}
+.focus-side.green .big{ color: #2A8B57; }
+.focus-side.red   .big{ color: var(--carmine); }
+.focus-side .lbl{
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.focus-side.green .lbl{ color: #2A8B57; }
+.focus-side.red   .lbl{ color: var(--carmine); }
+.focus-card-area{ display: flex; align-items: center; justify-content: center; min-height: 240px; }
+.focus-card{
+  position: relative;
+  max-width: 58ch;
+  text-align: left;
+  padding: 4px 0;
+  transition: opacity .35s ease, transform .35s cubic-bezier(.2,.65,.2,1);
+}
+.focus-card.swap{ opacity: 0; transform: translateY(14px); }
+.focus-card__head{
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 20px;
+}
+.focus-card__index{
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.10em;
+  color: var(--muted);
+}
+.focus-card__chip{
+  display: inline-flex; align-items: center;
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 6px 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+.focus-card__chip.green{ color: #2A8B57; }
+.focus-card__chip.red  { color: var(--carmine); }
+.focus-card__title{
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(28px, 3.2vw, 50px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0 0 18px;
+}
+.focus-card__title em{ font-style: italic; color: var(--carmine); font-weight: 500; }
+.focus-card__detail{
+  font-family: var(--sans);
+  font-size: clamp(15px, 1.1vw, 18px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 0;
+  max-width: 50ch;
+}
+
+.focus-nav{
+  display: flex; align-items: center; gap: 18px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.focus-nav-label{
+  font-family: var(--sans); font-size: 11px;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--muted); font-weight: 500;
+  margin-right: 6px;
+}
+.fdot{
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: none; border: none; cursor: pointer;
+  padding: 0 2px; font: inherit;
+}
+.fdot .stem{
+  width: 1px; height: 0; background: currentColor; opacity: 0.5;
+  transition: height .4s cubic-bezier(.2,.65,.2,1);
+}
+.fdot.active .stem{ height: 22px; }
+.fdot .dot{
+  width: 9px; height: 9px; border-radius: 50%;
+  background: currentColor; opacity: 0.4;
+  transition: opacity .3s ease, transform .3s ease, box-shadow .35s ease;
+}
+.fdot:hover .dot{ opacity: 0.85; transform: scale(1.25); }
+.fdot.active .dot{
+  opacity: 1; transform: scale(1.5);
+}
+.fdot.green{ color: #2A8B57; }
+.fdot.red  { color: var(--carmine); }
+.fdot.green.active .dot{ box-shadow: 0 0 0 5px rgba(42,139,87,0.15); }
+.fdot.red.active   .dot{ box-shadow: 0 0 0 5px rgba(209,31,61,0.15); animation: focusDotPulse 1.8s ease-in-out infinite; }
+.fdot.green.active .dot{ animation: focusDotPulseG 1.8s ease-in-out infinite; }
+@keyframes focusDotPulse{
+  0%, 100%{ box-shadow: 0 0 0 5px rgba(209,31,61,0.15); }
+  50%     { box-shadow: 0 0 0 10px rgba(209,31,61,0.05); }
+}
+@keyframes focusDotPulseG{
+  0%, 100%{ box-shadow: 0 0 0 5px rgba(42,139,87,0.15); }
+  50%     { box-shadow: 0 0 0 10px rgba(42,139,87,0.05); }
+}
+.fdot .n{
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  transition: color .3s ease, font-weight .3s ease;
+}
+.fdot.active .n{ color: currentColor; font-weight: 700; }
+.fdot-sep{
+  display: inline-block;
+  width: 1px; height: 22px;
+  background: var(--rule);
+  margin: 0 6px;
+  align-self: center;
+}
+.focus-foot-hint{
+  font-family: var(--sans); font-size: 11px;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--muted); font-weight: 500;
+  margin-left: auto;
+}
+
+@media (max-width: 1024px){
+  .focus-stage-row{ grid-template-columns: 1fr; gap: 24px; }
+  .focus-side{ flex-direction: row; align-items: baseline; gap: 16px; }
+  .focus-side--minus{ justify-content: flex-end; }
+  .focus-side .big{ font-size: clamp(80px, 18vw, 140px); }
+}
+
+/* ============================================================ */
+/* TASK 2 — QUADRANT (deprecated CSS continues but unused)       */
+/* ============================================================ */
+.quadrant{
+  border-color: var(--ink-soft);
+  background: rgba(20,21,27,0.018);
+}
+.quadrant::before, .quadrant::after{ background: var(--ink-soft); opacity:0.45; }
+.quadrant .cell{
+  cursor:default;
+  transition: background-color .3s ease, color .3s ease;
+  padding: 18px 22px;
+}
+.quadrant .cell .name{
+  font-weight: 600; font-size: 12px;
+  letter-spacing: 0.16em; color: var(--ink);
+}
+.quadrant .cell .desc{ color: var(--muted); font-size: 10.5px; line-height:1.4; }
+.quadrant .cell:hover{ background: rgba(20,21,27,0.04); }
+.quadrant .cell.q-tr{
+  background: rgba(209,31,61,0.07);
+}
+.quadrant .cell.q-tr .name{ color: var(--carmine); font-weight: 700; }
+.quadrant .cell.q-tr .desc{ color: var(--carmine); opacity: 0.82; }
+.quadrant .cell.q-tr:hover{ background: rgba(209,31,61,0.10); }
+.quadrant .axis-x, .quadrant .axis-y{
+  color: var(--ink-soft); font-weight:600;
+}
+
+/* pulsing red marker */
+.quadrant .pin{
+  width: 16px; height: 16px;
+  background: var(--carmine);
+  border: 2px solid var(--paper);
+  box-shadow:
+    0 0 0 0 rgba(209,31,61, 0.55),
+    0 2px 12px -2px rgba(209,31,61, 0.55);
+  animation: pinPulse 2.2s cubic-bezier(.4,0,.6,1) infinite;
+}
+@keyframes pinPulse{
+  0%   { box-shadow: 0 0 0 0   rgba(209,31,61, 0.55), 0 2px 12px -2px rgba(209,31,61, 0.55); }
+  70%  { box-shadow: 0 0 0 22px rgba(209,31,61, 0  ), 0 2px 12px -2px rgba(209,31,61, 0.55); }
+  100% { box-shadow: 0 0 0 0   rgba(209,31,61, 0  ), 0 2px 12px -2px rgba(209,31,61, 0.55); }
+}
+.quadrant .pin .pin-label{
+  color: var(--carmine); font-weight: 700;
+}
+
+/* ============================================================ */
+/* TASK 3 — PATTERN: VERTICAL PIN-SCENE                          */
+/* ============================================================ */
+.scene.v-pin-scene{
+  display:block; padding:0; gap:0;
+  overflow:visible; min-height:auto;
+  --v-frame-step: 65vh;
+  height: calc(100vh + (var(--frame-count) - 1) * var(--v-frame-step));
+}
+.v-pin-stage{
+  position: sticky; top: 0;
+  height: 100vh; width: 100%;
+  overflow: hidden;
+  background: inherit;
+}
+.v-pin-head{
+  position:absolute; top:0; left:0; right:0; z-index:6;
+  padding: clamp(28px, 4vh, 56px) var(--section-pad-x) 0;
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--sans); font-size:11px; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--muted); font-weight:500;
+  pointer-events:none;
+}
+.v-pin-head .marker{ display:flex; align-items:center; gap:14px; }
+.v-pin-head .marker::before{ content:""; width:36px; height:1.5px; background:var(--carmine); }
+.v-pin-head .marker em{ color:var(--carmine); font-style:normal; font-weight:600; letter-spacing:0.22em; }
+.v-pin-head .counter{
+  font-family:var(--mono); font-size:13px; letter-spacing:0.06em;
+  color:var(--ink); display:flex; align-items:baseline; gap:6px;
+}
+.v-pin-head .counter .now{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(36px,3.8vw,56px); line-height:1;
+  color:var(--carmine); letter-spacing:-0.02em;
+}
+.v-pin-head .counter .of{ color:var(--muted); font-size:13px; }
+.v-pin-track{
+  position:absolute; top:0; left:0;
+  width:100%;
+  height: calc(var(--frame-count) * 100vh);
+  display:flex; flex-direction:column;
+  will-change: transform;
+  transition: transform 80ms linear;
+  z-index:1;
+}
+.v-pin-frame{
+  flex: 0 0 100vh;
+  width:100%;
+  padding: clamp(96px,13vh,140px) var(--section-pad-x) clamp(80px,10vh,120px);
+  display:grid;
+  grid-template-columns: minmax(220px, 0.55fr) 1.45fr;
+  gap: clamp(40px, 7vw, 120px);
+  align-items:center;
+  position:relative;
+}
+.v-pin-frame .frame-bg{
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:flex-end;
+  padding: 0 calc(var(--section-pad-x) * 0.5);
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(280px,36vw,620px); line-height:0.8;
+  color: rgba(20,21,27,0.03);
+  pointer-events:none; user-select:none;
+  z-index:0; overflow:hidden; white-space:nowrap;
+}
+.v-pin-frame .v-left{ display:flex; flex-direction:column; gap:14px; position:relative; z-index:2; }
+.v-pin-frame .v-content{
+  display:flex; flex-direction:column; gap: clamp(22px,3vh,38px);
+  max-width: 60ch; position:relative; z-index:2;
+}
+.v-pin-frame .v-quote{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(28px, 2.8vw, 42px); line-height:1.22;
+  color:var(--ink);
+  border-left: 2.5px solid var(--carmine);
+  padding-left: 24px;
+  margin:0;
+}
+.v-pin-frame .v-reply{
+  font-family:var(--sans); font-size: clamp(15px, 1.15vw, 18px);
+  line-height:1.55; color:var(--ink-soft); margin:0; max-width:52ch;
+}
+.v-pin-frame .v-verdict{
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--sans); font-size:11px;
+  letter-spacing:0.22em; text-transform:uppercase; font-weight:700;
+  color: #2A8B57;
+  padding: 8px 16px;
+  border:1.5px solid currentColor;
+  border-radius:999px;
+  width:fit-content;
+}
+.v-pin-frame .v-number{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(140px, 18vw, 280px); line-height:0.86;
+  letter-spacing:-0.03em; color:var(--carmine);
+  display:flex; align-items:flex-end; gap:10px;
+}
+.v-pin-frame .v-number .of{
+  font-family:var(--mono); font-style:normal; font-weight:400;
+  font-size: clamp(13px,1vw,16px); letter-spacing:0.06em;
+  color:var(--muted-soft); margin-bottom: clamp(20px,3vh,32px);
+}
+.v-pin-frame .frame-label{
+  font-family:var(--sans); font-size:11px; letter-spacing:0.22em;
+  text-transform:uppercase; color:var(--muted); font-weight:600;
+}
+/* reveal once seen (driven by JS) */
+.v-pin-frame .reveal{
+  opacity:0; transform: translateY(24px);
+  transition:
+    opacity .9s cubic-bezier(.2,.65,.2,1) var(--d, 0ms),
+    transform .9s cubic-bezier(.2,.65,.2,1) var(--d, 0ms);
+}
+.v-pin-frame.seen .reveal{ opacity:1; transform:none; }
+.v-pin-frame.intro .reveal{ opacity:1; transform:none; }
+
+.v-pin-foot{
+  position:absolute; bottom:0; left:0; right:0; z-index:6;
+  padding: 0 var(--section-pad-x) clamp(24px,4vh,48px);
+  display:grid; grid-template-columns: minmax(160px,auto) 1fr minmax(120px,auto);
+  gap: clamp(20px,3vw,48px); align-items:center;
+  font-family:var(--sans); font-size:11px; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--muted); font-weight:500;
+  pointer-events:none;
+}
+.v-pin-foot .progress-vert{
+  position:relative; height:2px; background:var(--rule);
+}
+.v-pin-foot .progress-vert .fill{
+  position:absolute; top:0; left:0; bottom:0;
+  background:var(--carmine); width:0%;
+  transition: width 100ms linear;
+}
+.v-pin-foot .right{ text-align:right; color:var(--ink); font-family:var(--mono); font-size:13px; letter-spacing:0.04em; }
+
+/* ============================================================ */
+/* TASK 4 — PLAN: HORIZONTAL DOCK PIN-SCENE                      */
+/* ============================================================ */
+.scene.dock-scene{
+  display:block; padding:0; gap:0;
+  overflow:visible; min-height:auto;
+  height: 360vh;
+}
+.dock-stage{
+  position: sticky; top: 0;
+  height: 100vh; width: 100%;
+  overflow: hidden;
+  background: inherit;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: clamp(16px, 2vh, 24px);
+  padding: clamp(28px, 4vh, 56px) var(--section-pad-x) clamp(28px, 4vh, 48px);
+}
+.dock-head{
+  display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--sans); font-size:11px; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--muted); font-weight:500;
+}
+.dock-head .marker{ display:flex; align-items:center; gap:14px; }
+.dock-head .marker::before{ content:""; width:36px; height:1.5px; background:var(--carmine); }
+.dock-head .marker em{ color:var(--carmine); font-style:normal; font-weight:600; letter-spacing:0.22em; }
+.dock-title{
+  font-family:var(--serif); font-weight:500;
+  font-size: clamp(36px, 4.4vw, 72px); line-height:1.02;
+  letter-spacing:-0.018em; color:var(--ink);
+  margin:0; max-width: 22ch;
+}
+.dock-title em{ font-style:italic; color:var(--carmine); font-weight:500; }
+.dock-row-wrap{
+  position:relative; width:100%;
+  display:flex; align-items:center;
+  overflow: visible;
+}
+.dock-row{
+  position:relative;
+  display:flex;
+  gap: clamp(14px, 1.6vw, 24px);
+  width: 100%;
+  align-items: stretch;
+}
+
+/* big bg watermark across the section */
+.dock-bg-num{
+  position:absolute;
+  left: var(--section-pad-x); top: 50%;
+  transform: translateY(-50%);
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(280px, 30vw, 520px); line-height:0.84;
+  color: rgba(20,21,27,0.028);
+  pointer-events:none; user-select:none;
+  z-index:0;
+}
+
+.dock-card{
+  flex: 1 1 0;
+  position: relative;
+  background: rgba(250, 247, 242, 0.42);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(20,21,27,0.10);
+  border-radius: 8px;
+  padding: clamp(22px, 1.8vw, 32px) clamp(20px, 1.6vw, 28px);
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.65) inset,
+    0 2px 4px rgba(20,21,27,0.05),
+    0 18px 40px -18px rgba(20,21,27,0.20),
+    0 4px 14px -4px rgba(20,21,27,0.10);
+  will-change: transform, opacity;
+  transform: translateX(140vw);
+  opacity: 0;
+  min-height: 0;
+  z-index: 1;
+}
+.dock-card .label{ color:var(--muted); font-family:var(--sans); font-size:11px;
+  letter-spacing:0.18em; text-transform:uppercase; font-weight:500; }
+.dock-card .num{
+  font-family:var(--serif); font-style:italic; font-weight:500;
+  font-size: clamp(40px, 4vw, 64px); line-height:1; color:var(--ink);
+}
+.dock-card .num em{ color:var(--carmine); font-style:italic; }
+.dock-card .num .unit{ font-size: 0.35em; color: var(--muted); font-style:normal; margin-left:6px; letter-spacing:0; }
+.dock-card .planfact{
+  display:flex; flex-direction:column; gap:4px;
+  font-family:var(--mono); font-size:11px; letter-spacing:0.06em; color:var(--muted);
+}
+.dock-card .planfact strong{ color:var(--ink); font-weight:500; }
+.dock-card .desc{
+  font-family:var(--sans); color:var(--ink-soft); font-size: clamp(13px, 0.95vw, 14.5px);
+  line-height:1.5; margin:0;
+  flex:1;
+}
+.dock-card .delta{
+  font-family:var(--sans); font-size:11px; letter-spacing:0.18em;
+  text-transform:uppercase; font-weight:700;
+  padding: 6px 12px;
+  border:1.5px solid currentColor;
+  border-radius:999px;
+  width:fit-content;
+  margin-top:auto;
+}
+.dock-card .delta.plus { color:#2A8B57; }
+.dock-card .delta.minus{ color:var(--carmine); }
+
+.dock-kt-block{
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s cubic-bezier(.2,.65,.2,1), transform .8s cubic-bezier(.2,.65,.2,1);
+}
+.dock-kt-block.in{ opacity:1; transform:none; }
+.dock-kt-block .kt-label{
+  font-family:var(--sans); font-size:11px; letter-spacing:0.22em;
+  text-transform:uppercase; color:var(--muted); font-weight:500;
+  margin: 0 0 14px;
+}
+.dock-kt-row{
+  display:grid; grid-template-columns: repeat(4, 1fr);
+  gap: clamp(16px, 1.6vw, 32px);
+}
+.dock-kt{
+  display:flex; flex-direction:column; gap:8px;
+  padding: 14px 0; border-top:1.5px solid var(--rule);
+}
+.dock-kt.green{ border-top-color:#2A8B57; }
+.dock-kt.yellow{ border-top-color:#C8941F; }
+.dock-kt .label{ color:var(--muted); font-family:var(--mono); letter-spacing:0.08em; font-size:11px; }
+.dock-kt h5{ margin:0; font-family:var(--serif); font-weight:500; font-size: clamp(14px,1.05vw,16px); line-height:1.3; color:var(--ink); }
+.dock-kt .verdict{ font-family:var(--sans); font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase; font-weight:700; }
+.dock-kt.green .verdict{ color:#2A8B57; }
+.dock-kt.yellow .verdict{ color:#C8941F; }
+
+.dock-progress{
+  position: relative; width: 100%;
+  height: 1.5px; background: var(--rule);
+  margin-top: clamp(12px, 1.6vh, 20px);
+}
+.dock-progress .fill{
+  position:absolute; top:0; left:0; bottom:0;
+  background:var(--carmine); width:0%;
+  transition: width 100ms linear;
+}
+.dock-progress .ticks{
+  position:absolute; inset:-3px 0; display:flex;
+  justify-content:space-between; pointer-events:none;
+}
+.dock-progress .ticks span{
+  width:1px; height:7px; background:var(--rule);
+}
+.dock-progress .ticks span.active{ background:var(--carmine); height:9px; }
+
+@media (max-width: 1024px){
+  .scene.dock-scene{ height: 480vh; }
+  .dock-row{ flex-wrap:wrap; }
+  .dock-card{ flex: 1 1 calc(50% - 12px); }
+  .dock-kt-row{ grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1024px){
+  .passport-grid{ grid-template-columns: 1fr; }
+  .metric-stage{ grid-template-columns: 1fr; }
+  .quadrant{ max-width:340px; }
+  .prize-stage{ grid-template-columns: 1fr; }
+  .pattern-grid{ grid-template-columns: 1fr; }
+  .tacts{ grid-template-columns: repeat(2, 1fr); }
+  .kt-row{ grid-template-columns: repeat(2, 1fr); }
+  .scorecard{ grid-template-columns: repeat(2, 1fr); }
+  .sw-grid{ grid-template-columns: 1fr; }
+  .sw-divider{ display:none; }
+  .indicator-table{ grid-template-columns: 28px 1.4fr 0.5fr 1.2fr; }
+  .ploy-table{ grid-template-columns: 28px 1.2fr 0.6fr 1.6fr 0.5fr; }
+}
+@media (max-width: 700px){
+  html{ scroll-snap-type: y proximity; }
+  .scene{ padding: 56px 24px; }
+  .indicator-table{ grid-template-columns: 24px 1fr 0.7fr; }
+  .indicator-table .td.proof, .indicator-table .th:last-child{ display:none; }
+  .ploy-table{ grid-template-columns: 24px 1fr 0.7fr; }
+  .ploy-table .td:nth-child(4), .ploy-table .th:nth-child(4),
+  .ploy-table .td.eff, .ploy-table .th:last-child{ display:none; }
+  .tacts{ grid-template-columns: 1fr; }
+  .kt-row{ grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- 01 · HERO                                                    -->
+<!-- ============================================================ -->
+<section class="scene dark" id="s-hero" data-screen-label="01 Hero" data-name="Открытие" data-step="1">
+  <div class="watermark" aria-hidden="true"><span class="reveal-fade" style="--d:200ms">5P</span></div>
+
+  <header class="scene-head">
+    <div class="marker reveal" style="--d:0ms"><em>Защита</em> <span>· Практикум 3 · Школа проектных продаж</span></div>
+    <div class="reveal" style="--d:120ms">v 1.0 · 2026</div>
+  </header>
+
+  <div class="scene-body">
+    <div>
+      <div class="marker-row reveal" style="--d:200ms">Стратегия 5P Минцберга · Кейс КВОИТ</div>
+
+      <h1 class="hero-title" style="margin-top:28px">
+        <span class="reveal-mask"><span style="--d:300ms"><span class="num">5</span>P</span></span><br />
+        <span class="reveal-mask"><span style="--d:500ms">Защитный <span class="word2">пакет</span>.</span></span>
+      </h1>
+
+      <div class="hero-sub">
+        <div class="reveal" style="--d:900ms">
+          <h4>Команда</h4>
+          <p>БИТ · функциональные архитекторы, руководитель проекта Олег Музыка</p>
+        </div>
+        <div class="reveal" style="--d:1000ms">
+          <h4>Клиент</h4>
+          <p>ГК КВОИТ · замещение SAP платформой 1С:ERP, первая очередь — 7 месяцев</p>
+        </div>
+        <div class="reveal" style="--d:1100ms">
+          <h4>Встреча</h4>
+          <p>40 минут вместо 60 · все ходы стратегии 5P отработаны</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div class="marker"><span class="mono">01 / 15</span></div>
+    <div class="progress" aria-hidden="true">
+      <div class="track"><div class="dots" id="progress-dots"></div></div>
+    </div>
+    <div>Hero</div>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- 02 · ПАСПОРТ ВСТРЕЧИ                                         -->
+<!-- ============================================================ -->
+<section class="scene" id="s-passport" data-screen-label="02 Паспорт" data-name="Паспорт" data-step="2">
+  <div class="watermark left" aria-hidden="true"><span>case</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>00 · Контекст</em> <span>Паспорт сделки</span></div>
+    <div class="mono">02 / 15</div>
+  </header>
+
+  <div class="scene-body">
+    <div class="passport-grid">
+      <div>
+        <p class="kicker reveal" style="--d:0ms">Кейс</p>
+        <h2 class="h-section reveal" style="--d:120ms; margin: 14px 0 28px">
+          Замещение <em>SAP</em><br />платформой 1С:ERP
+        </h2>
+        <p class="lede reveal" style="--d:300ms">
+          Первая стратегическая встреча команды-Исполнителя БИТ с командой-Заказчика по программе автоматизации ГК КВОИТ. Хронометраж сжат с 60 до 40 минут по запросу клиента в открытии встречи.
+        </p>
+      </div>
+
+      <div class="passport-rows">
+        <p class="hover-hint reveal" style="--d:160ms">Наведите на пункт</p>
+        <div class="prow reveal" style="--d:200ms">
+          <div class="idx">01</div>
+          <div class="key">Клиент</div>
+          <div class="val">ГК КВОИТ · 3 производственные площадки + ЦО, производство труб</div>
+        </div>
+        <div class="prow reveal" style="--d:280ms">
+          <div class="idx">02</div>
+          <div class="key">Программа</div>
+          <div class="val">Замещение SAP платформой 1С:ERP. Параллельная работа через шину данных</div>
+        </div>
+        <div class="prow reveal" style="--d:360ms">
+          <div class="idx">03</div>
+          <div class="key">Горизонт</div>
+          <div class="val"><em>01.06.2026 — 01.01.2027</em> · первая очередь, 7 месяцев</div>
+        </div>
+        <div class="prow reveal" style="--d:440ms">
+          <div class="idx">04</div>
+          <div class="key">Спонсоры</div>
+          <div class="val">Ген.директор · Финансовый директор · ИТ-директор — все в комнате</div>
+        </div>
+        <div class="prow reveal" style="--d:520ms">
+          <div class="idx">05</div>
+          <div class="key">Формат</div>
+          <div class="val">Zoom · 40 минут (сжато с 60 по запросу клиента)</div>
+        </div>
+        <div class="prow reveal" style="--d:600ms">
+          <div class="idx">06</div>
+          <div class="key">Главный приз</div>
+          <div class="val"><em>Формат А</em> — диагностический этап 2–3 недели, по инициативе клиента</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div></div>
+    <div class="mono">Passport</div>
+  </footer>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 03 · МЕТРИКА 5P                                              -->
+<!-- ============================================================ -->
+<section class="scene" id="s-metric" data-screen-label="03 Метрика" data-name="Метрика" data-step="3">
+  <div class="watermark" aria-hidden="true"><span>9·10</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>00 · Итоги</em> <span>Метрика по стратегии 5P</span></div>
+    <div class="mono">03 / 15</div>
+  </header>
+
+  <div class="scene-body">
+    <div class="metric-stage">
+      <div>
+        <p class="kicker reveal" style="--d:0ms">Итоговая оценка встречи</p>
+        <div class="metric-score reveal" style="--d:200ms">
+          <span>9</span><span class="slash">/</span><span class="of">10</span>
+        </div>
+        <p class="lede reveal" style="--d:500ms" style="margin-top: 24px; max-width: 44ch">
+          Главный приз — согласие на Формат А — достигнут <em style="color:var(--carmine); font-style:italic">по инициативе клиента</em>. Position сохранена. Все ключевые ходы реализованы. Попадание в «Лучший квадрант» 5P-метрики: сделка идёт на наших условиях.
+        </p>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:30px; align-items:flex-start;">
+        <p class="label reveal" style="--d:300ms">5P-метрика стратегии</p>
+        <div class="matrix reveal" style="--d:500ms" aria-hidden="true">
+          <div class="matrix__frame"></div>
+
+          <svg class="matrix__svg" viewBox="0 0 400 400" preserveAspectRatio="none">
+            <!-- micro grid 8x8 -->
+            <g class="micro-grid">
+              <line x1="50"  y1="0" x2="50"  y2="400"/>
+              <line x1="100" y1="0" x2="100" y2="400"/>
+              <line x1="150" y1="0" x2="150" y2="400"/>
+              <line x1="250" y1="0" x2="250" y2="400"/>
+              <line x1="300" y1="0" x2="300" y2="400"/>
+              <line x1="350" y1="0" x2="350" y2="400"/>
+              <line x1="0" y1="50"  x2="400" y2="50"/>
+              <line x1="0" y1="100" x2="400" y2="100"/>
+              <line x1="0" y1="150" x2="400" y2="150"/>
+              <line x1="0" y1="250" x2="400" y2="250"/>
+              <line x1="0" y1="300" x2="400" y2="300"/>
+              <line x1="0" y1="350" x2="400" y2="350"/>
+            </g>
+            <!-- main crosshair -->
+            <line class="axis-line" x1="200" y1="0" x2="200" y2="400"/>
+            <line class="axis-line" x1="0" y1="200" x2="400" y2="200"/>
+
+            <!-- tick marks on bottom axis -->
+            <g class="tick">
+              <line x1="100" y1="395" x2="100" y2="400"/>
+              <line x1="200" y1="392" x2="200" y2="400"/>
+              <line x1="300" y1="395" x2="300" y2="400"/>
+              <line x1="0"   y1="100" x2="5"   y2="100"/>
+              <line x1="0"   y1="200" x2="8"   y2="200"/>
+              <line x1="0"   y1="300" x2="5"   y2="300"/>
+            </g>
+
+            <!-- trajectory from origin (bottom-left) curving to pin (top-right area) -->
+            <circle class="traj-origin" cx="60" cy="345" r="3"/>
+            <path class="trajectory" d="M 60 345 Q 130 280 200 230 T 290 115"/>
+
+            <!-- pulse rings -->
+            <circle class="ring r1" cx="290" cy="115" r="6"/>
+            <circle class="ring r2" cx="290" cy="115" r="6"/>
+            <circle class="ring r3" cx="290" cy="115" r="6"/>
+            <!-- target pin -->
+            <circle class="pin-dot" cx="290" cy="115" r="6"/>
+          </svg>
+
+          <!-- quadrant labels -->
+          <div class="matrix__label tl">
+            <span class="num">01 · Опасный</span>
+            <span class="name">Победа</span>
+            <span class="desc">Position сломана</span>
+          </div>
+          <div class="matrix__label tr">
+            <span class="num">02 · Лучший</span>
+            <span class="name">Победа</span>
+            <span class="desc">Position сохранена</span>
+          </div>
+          <div class="matrix__label bl">
+            <span class="num">03 · Худший</span>
+            <span class="name">Поражение</span>
+            <span class="desc">Position сломана</span>
+          </div>
+          <div class="matrix__label br">
+            <span class="num">04 · Затратный</span>
+            <span class="name">Поражение</span>
+            <span class="desc">Position сохранена</span>
+          </div>
+
+          <!-- pin label outside the chart, anchored to pin position -->
+          <div class="matrix__pin-tag" style="top: 36%; right: -18px; transform-origin: left;">
+            <span class="coord">Position 9 · Исход 9</span>
+            <span class="lab">наша встреча</span>
+          </div>
+
+          <!-- axis labels -->
+          <span class="matrix__axis matrix__axis--x"><em>Position</em> →</span>
+          <span class="matrix__axis matrix__axis--y"><em>Исход</em> →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div></div>
+    <div class="mono">Metric</div>
+  </footer>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 04 · POSITION DIVIDER                                        -->
+<!-- ============================================================ -->
+<section class="scene dark divider" id="s-pos-divider" data-screen-label="04 Position · Divider" data-name="Position" data-step="4">
+  <div class="watermark" aria-hidden="true"><span>Position</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>01 · Position</em> <span>Где команда стояла на встрече</span></div>
+    <div class="mono" style="color:var(--muted-soft)">04 / 15</div>
+  </header>
+
+  <div class="scene-body">
+    <div class="index-block">
+      <p class="label reveal" style="--d:0ms; color:var(--muted-soft)">Элемент</p>
+      <div class="big reveal-mask"><span style="--d:200ms">01</span></div>
+      <div class="of">из 05</div>
+    </div>
+    <div>
+      <h2 class="h-section reveal" style="--d:300ms">
+        Навигатор<br />+ <em>Партнёр</em> по рискам.
+      </h2>
+      <p class="lede reveal" style="--d:600ms">
+        Position — это место, с которого мы говорим с клиентом. В этом кейсе клиент уже принял часть архитектурных решений. Наша рамка — не оспаривать их, а провести диагностику реалистичности и взять на себя зону рисков.
+      </p>
+      <p class="lede reveal" style="--d:750ms" style="margin-top:18px">
+        Position проверяется в одиннадцати типовых точках встречи.
+      </p>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div></div>
+    <div class="mono" style="color:var(--muted-soft)">Divider · Position</div>
+  </footer>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 05 · POSITION · HORIZONTAL PIN TIMELINE                      -->
+<!-- ============================================================ -->
+<section class="scene pin-scene" id="s-pos-pin"
+         data-screen-label="05 Position · Indicators" data-name="Position" data-step="5"
+         style="--frame-count: 12;">
+  <div class="pin-stage">
+
+    <header class="pin-head">
+      <div class="marker"><em>01 · Position</em> <span>Чек-лист одиннадцати индикаторов</span></div>
+      <div class="counter">
+        <span class="now" id="pos-now">00</span>
+        <span class="of">/ 11</span>
+      </div>
+      <div class="mono">05 / 15</div>
+    </header>
+
+    <div class="pin-track" id="pos-track">
+
+      <!-- INTRO FRAME -->
+      <article class="pin-frame intro active" data-idx="0">
+        <div class="frame-bg" aria-hidden="true">Position</div>
+        <div class="frame-content" style="max-width: 64ch">
+          <p class="frame-label reveal" style="--d:80ms">01 · Position · 11 индикаторов</p>
+          <h2 class="frame-title reveal" style="--d:160ms">
+            Десять из <em>одиннадцати</em><br>— в зелёной зоне.
+          </h2>
+          <p class="frame-lede reveal" style="--d:320ms">
+            Каждая Position проверяется в типовой точке встречи. Прокручивайте дальше — все одиннадцать индикаторов один за другим.
+          </p>
+          <p class="frame-label reveal" style="--d:480ms" style="color:var(--carmine)">→ Скрольте дальше</p>
+        </div>
+      </article>
+
+      <!-- 01 — Право первого слова -->
+      <article class="pin-frame" data-idx="1">
+        <div class="frame-bg" aria-hidden="true">01</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">01<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms"><em>Право</em> первого слова.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Открытие строго по Сценарию, без пауз ожидания»</p>
+          <p class="frame-label reveal" style="--d:600ms">Доказательство из встречи</p>
+        </div>
+      </article>
+
+      <!-- 02 — Структура времени -->
+      <article class="pin-frame" data-idx="2">
+        <div class="frame-bg" aria-hidden="true">02</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">02<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms"><em>Структура</em> времени.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«План на 60 минут озвучен в Такте 1 — в трёх блоках»</p>
+          <p class="frame-label reveal" style="--d:600ms">План встречи объявлен как наш</p>
+        </div>
+      </article>
+
+      <!-- 03 — Роль Партнёра -->
+      <article class="pin-frame" data-idx="3">
+        <div class="frame-bg" aria-hidden="true">03</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">03<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms">Не сдвинуты в роль <em>подрядчика.</em></h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Роль Навигатор + Партнёр по рискам не сдвинута за 40 минут»</p>
+          <p class="frame-label reveal" style="--d:600ms">Position команды</p>
+        </div>
+      </article>
+
+      <!-- 04 — Цена без scope -->
+      <article class="pin-frame" data-idx="4">
+        <div class="frame-bg" aria-hidden="true">04</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">04<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms">Цена — <em>без scope</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«ФД спросил “хотя бы вилку” — объяснили зависимость от структуры программы»</p>
+          <p class="frame-label reveal" style="--d:600ms">Контр-паттерн №4 в чистом виде</p>
+        </div>
+      </article>
+
+      <!-- 05 — Провокация -->
+      <article class="pin-frame" data-idx="5">
+        <div class="frame-bg" aria-hidden="true">05</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">05<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms">На провокацию — <em>анкета</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Согласно информации в анкете, мы идём по анкете»</p>
+          <p class="frame-label reveal" style="--d:600ms">«Вы не готовились?» — отбито спокойно</p>
+        </div>
+      </article>
+
+      <!-- 06 — Гарантии -->
+      <article class="pin-frame" data-idx="6">
+        <div class="frame-bg" aria-hidden="true">06</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">06<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms">Гарантии — <em>через процесс</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Через выявление функциональных разрывов, а не обещания»</p>
+          <p class="frame-label reveal" style="--d:600ms">Описание процедуры, не обещание результата</p>
+        </div>
+      </article>
+
+      <!-- 07 — Сжатие времени -->
+      <article class="pin-frame" data-idx="7">
+        <div class="frame-bg" aria-hidden="true">07</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">07<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms">Сжатие — <em>без потери</em> рамки.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Уложитесь в 30–40 минут» — обработано через разбор формата</p>
+          <p class="frame-label reveal" style="--d:600ms">Хронометраж согласован, не потерян</p>
+        </div>
+      </article>
+
+      <!-- 08 — Корректировка анкеты -->
+      <article class="pin-frame" data-idx="8">
+        <div class="frame-bg" aria-hidden="true">08</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">08<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms">Корректировка — в <em>диалог</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Две корректировки анкеты приняты к сведению — без претензии»</p>
+          <p class="frame-label reveal" style="--d:600ms">Реакция в формате обмена</p>
+        </div>
+      </article>
+
+      <!-- 09 — Командный голос (ОСЛАБЛЕНА) -->
+      <article class="pin-frame" data-idx="9">
+        <div class="frame-bg" aria-hidden="true">09</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms" style="color:#C8941F">09<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status warn reveal" style="--d:200ms">⚠ Ослаблена</div>
+          <h2 class="frame-title reveal" style="--d:320ms">Командный <em>голос</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Функциональные архитекторы не произносили содержательных реплик»</p>
+          <p class="frame-label reveal" style="--d:600ms">Единственное ослабление — оперативное</p>
+        </div>
+      </article>
+
+      <!-- 10 — Финальный ход -->
+      <article class="pin-frame" data-idx="10">
+        <div class="frame-bg" aria-hidden="true">10</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">10<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms">Финальный ход — <em>выбор</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Клиент сам запросил Формат А — согласие по инициативе»</p>
+          <p class="frame-label reveal" style="--d:600ms">Не пишет заказ — согласовывает</p>
+        </div>
+      </article>
+
+      <!-- 11 — Имя бренда -->
+      <article class="pin-frame" data-idx="11">
+        <div class="frame-bg" aria-hidden="true">11</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Индикатор</p>
+          <div class="frame-number reveal" style="--d:100ms">11<span class="of">/ 11</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-status ok reveal" style="--d:200ms">✓ Сохранена</div>
+          <h2 class="frame-title reveal" style="--d:320ms">Бренд — <em>узнаваем</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Первый БИТ» — произнесено чётко в открытии встречи</p>
+          <p class="frame-label reveal" style="--d:600ms">Position бренда</p>
+        </div>
+      </article>
+
+    </div>
+
+    <footer class="pin-foot">
+      <div>Position · 10/11 в зелёной зоне</div>
+      <div class="progress-track">
+        <div class="fill" id="pos-fill"></div>
+        <div class="ticks" id="pos-ticks"></div>
+      </div>
+      <div class="right">Position</div>
+    </footer>
+
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 06 · PERSPECTIVE DIVIDER                                     -->
+<!-- ============================================================ -->
+<section class="scene dark divider" id="s-per-divider" data-screen-label="06 Perspective · Divider" data-name="Perspective" data-step="6">
+  <div class="watermark" aria-hidden="true"><span>Perspective</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>02 · Perspective</em> <span>Главный приз стратегии</span></div>
+    <div class="mono" style="color:var(--muted-soft)">06 / 15</div>
+  </header>
+
+  <div class="scene-body">
+    <div class="index-block">
+      <p class="label reveal" style="--d:0ms; color:var(--muted-soft)">Элемент</p>
+      <div class="big reveal-mask"><span style="--d:200ms">02</span></div>
+      <div class="of">из 05</div>
+    </div>
+    <div>
+      <h2 class="h-section reveal" style="--d:300ms">
+        Партнёр в <em>диагностике</em><br />принятых решений.
+      </h2>
+      <p class="lede reveal" style="--d:600ms">
+        Perspective — это то, как клиент видит нас по результату встречи. Главный приз стратегии — согласие на Формат А: диагностический этап 2–3 недели вместо прямого КП на весь объём программы.
+      </p>
+      <p class="lede reveal" style="--d:750ms" style="margin-top:18px">
+        Реализована полностью. <em style="color:var(--carmine); font-style:italic">Девять из десяти</em> индикаторов закрыты.
+      </p>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div></div>
+    <div class="mono" style="color:var(--muted-soft)">Divider · Perspective</div>
+  </footer>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 07 · PERSPECTIVE PRIZE                                       -->
+<!-- ============================================================ -->
+<section class="scene" id="s-prize" data-screen-label="07 Perspective · Prize" data-name="Perspective" data-step="7">
+  <div class="watermark left" aria-hidden="true"><span>prize</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>02 · Perspective</em> <span>Запрос пришёл от клиента</span></div>
+    <div class="mono">07 / 15</div>
+  </header>
+
+  <div class="scene-body">
+    <div class="prize-stage">
+      <div>
+        <p class="kicker reveal" style="--d:0ms">Цитата из встречи · финансовый директор КВОИТ</p>
+        <div class="prize-quote" style="margin-top:20px">
+          <span class="q-mark reveal" style="--d:120ms">«</span>
+          <span class="reveal-mask"><span style="--d:280ms">Ждём от вас </span></span><br />
+          <span class="reveal-mask"><span style="--d:380ms">документ с описанием </span></span><br />
+          <span class="reveal-mask"><span style="--d:480ms"><em>экспресс-обследования</em></span></span><br />
+          <span class="reveal-mask"><span style="--d:580ms">по блокам и стоимости.</span></span>
+        </div>
+        <p class="prize-attribution reveal" style="--d:800ms">
+          — финансовый директор КВОИТ, такт 4 встречи
+        </p>
+      </div>
+
+      <div class="prize-result">
+        <p class="label reveal" style="--d:200ms">Эффект</p>
+        <h4 class="reveal" style="--d:320ms">Формат А — по инициативе клиента.</h4>
+        <p class="reveal" style="--d:440ms">
+          Сильнее, чем если бы мы предъявили выбор: запрос пришёл от клиента, его легче будет защищать на следующих этапах. В терминах 5P-метрики — попадание в <em>«Лучший квадрант»</em>, сделка идёт на наших условиях.
+        </p>
+        <div class="reveal" style="--d:600ms; margin-top:24px; padding-top:24px; border-top:1px solid var(--rule);">
+          <p class="label">Дополнительно</p>
+          <p style="margin: 10px 0 0 0; font-family:var(--sans); color:var(--ink-soft); font-size:14.5px; line-height:1.55">
+            Назначены контакты для коммуникации: Алексей (ИТ-директор), Пётр (финансовый директор). Принят полный пакет следующих шагов — концепция, КП, условное ТЗ, референсы.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div></div>
+    <div class="mono">Perspective</div>
+  </footer>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 08 · PLOY DIVIDER                                            -->
+<!-- ============================================================ -->
+<section class="scene dark divider" id="s-ploy-divider" data-screen-label="08 Ploy · Divider" data-name="Ploy" data-step="8">
+  <div class="watermark" aria-hidden="true"><span>Ploy</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>03 · Ploy</em> <span>Десять подготовленных ходов</span></div>
+    <div class="mono" style="color:var(--muted-soft)">08 / 15</div>
+  </header>
+
+  <div class="scene-body">
+    <div class="index-block">
+      <p class="label reveal" style="--d:0ms; color:var(--muted-soft)">Элемент</p>
+      <div class="big reveal-mask"><span style="--d:200ms">03</span></div>
+      <div class="of">из 05</div>
+    </div>
+    <div>
+      <h2 class="h-section reveal" style="--d:300ms">
+        Десять <em>заранее</em><br />подготовленных ходов.
+      </h2>
+      <p class="lede reveal" style="--d:600ms">
+        Ploy — конкретные тактические ходы стратегии. Часть применена, часть осталась в резерве, один импровизационный ход не входил в план — но усилил Position.
+      </p>
+      <p class="lede reveal" style="--d:750ms" style="margin-top:18px">
+        Пять ходов реализованы с <em style="color:var(--carmine); font-style:italic">высокой эффективностью</em>, три частично, один в резерве.
+      </p>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div></div>
+    <div class="mono" style="color:var(--muted-soft)">Divider · Ploy</div>
+  </footer>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 09 · PLOY · HORIZONTAL PIN TIMELINE                          -->
+<!-- ============================================================ -->
+<section class="scene pin-scene" id="s-ploy-pin"
+         data-screen-label="09 Ploy · Cards" data-name="Ploy" data-step="9"
+         style="--frame-count: 11;">
+  <div class="pin-stage">
+
+    <header class="pin-head">
+      <div class="marker"><em>03 · Ploy</em> <span>Десять подготовленных ходов</span></div>
+      <div class="counter">
+        <span class="now" id="ploy-now">00</span>
+        <span class="of">/ 10</span>
+      </div>
+      <div class="mono">09 / 15</div>
+    </header>
+
+    <div class="pin-track" id="ploy-track">
+
+      <!-- INTRO -->
+      <article class="pin-frame intro active" data-idx="0">
+        <div class="frame-bg" aria-hidden="true">Ploy</div>
+        <div class="frame-content" style="max-width: 64ch">
+          <p class="frame-label reveal" style="--d:80ms">03 · Ploy · 10 ходов</p>
+          <h2 class="frame-title reveal" style="--d:160ms">
+            Главные хиты — <em>Срок-разрыв</em><br>и <em>Развилка</em> о холдинге.
+          </h2>
+          <p class="frame-lede reveal" style="--d:320ms">
+            Каждый ход — конкретная тактическая опора стратегии. Пять с высокой эффективностью, три частично, один в резерве. Прокручивайте дальше — десять ходов по одному.
+          </p>
+          <p class="frame-label reveal" style="--d:480ms" style="color:var(--carmine)">→ Скрольте дальше</p>
+        </div>
+      </article>
+
+      <!-- 01 — Срок-разрыв -->
+      <article class="pin-frame" data-idx="1">
+        <div class="frame-bg" aria-hidden="true">01</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms">01<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status ok">✓ Произнесён</span>
+            <span class="frame-rating hi">Эффективность · <strong>высокая</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms"><em>Срок-разрыв.</em></h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Первая очередь — да, остальное обсуждаем»</p>
+          <p class="frame-label reveal" style="--d:600ms">Главный ход стратегии — реализован</p>
+        </div>
+      </article>
+
+      <!-- 02 — Срок-вопрос -->
+      <article class="pin-frame" data-idx="2">
+        <div class="frame-bg" aria-hidden="true">02</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms" style="color:var(--muted)">02<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status rsv">— В резерве</span>
+            <span class="frame-rating rsv">Эффективность · <strong>резерв</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms"><em>Срок-вопрос.</em></h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Fallback не потребовался — Ploy 1 сработал сразу»</p>
+          <p class="frame-label reveal" style="--d:600ms">Резервный ход — не активирован</p>
+        </div>
+      </article>
+
+      <!-- 03 — Срок-меню -->
+      <article class="pin-frame" data-idx="3">
+        <div class="frame-bg" aria-hidden="true">03</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms" style="color:#C8941F">03<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status warn">~ Частично</span>
+            <span class="frame-rating mid">Эффективность · <strong>средняя</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms"><em>Срок-меню.</em></h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Положены два сценария из трёх — сценарий E не предложен»</p>
+          <p class="frame-label reveal" style="--d:600ms">К следующей встрече — все три</p>
+        </div>
+      </article>
+
+      <!-- 04 — Профиль филиалов -->
+      <article class="pin-frame" data-idx="4">
+        <div class="frame-bg" aria-hidden="true">04</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms">04<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status ok">✓ Произнесён</span>
+            <span class="frame-rating hi">Эффективность · <strong>высокая</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms"><em>Профиль</em> филиалов.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«3 производственные площадки + ЦО. Каналы связи — больной вопрос»</p>
+          <p class="frame-label reveal" style="--d:600ms">Архитектура подключения раскрыта</p>
+        </div>
+      </article>
+
+      <!-- 05 — Опора на ИТ-зрелость -->
+      <article class="pin-frame" data-idx="5">
+        <div class="frame-bg" aria-hidden="true">05</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms" style="color:#C8941F">05<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status warn">~ Частично</span>
+            <span class="frame-rating mid">Эффективность · <strong>средняя</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms">Опора на <em>ИТ-зрелость</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Канал коммуникации зафиксирован. Вопрос о РП от бизнеса не задан»</p>
+          <p class="frame-label reveal" style="--d:600ms">Задача следующей встречи</p>
+        </div>
+      </article>
+
+      <!-- 06 — Спонсор не в комнате -->
+      <article class="pin-frame" data-idx="6">
+        <div class="frame-bg" aria-hidden="true">06</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms" style="color:var(--muted)">06<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status rsv">— Не активирован</span>
+            <span class="frame-rating rsv">Эффективность · <strong>резерв</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms">Спонсор <em>в комнате</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«КТ-1 в зелёную ветвь — все принимающие решения находились в комнате»</p>
+          <p class="frame-label reveal" style="--d:600ms">Активация хода не понадобилась</p>
+        </div>
+      </article>
+
+      <!-- 07 — Зеркало анкеты -->
+      <article class="pin-frame" data-idx="7">
+        <div class="frame-bg" aria-hidden="true">07</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms" style="color:#C8941F">07<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status warn">~ Методически</span>
+            <span class="frame-rating mid">Эффективность · <strong>средняя</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms"><em>Зеркало</em> анкеты.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Вопросы шли по анкете — но рамка не озвучена явно»</p>
+          <p class="frame-label reveal" style="--d:600ms">К следующей встрече — произносить дословно</p>
+        </div>
+      </article>
+
+      <!-- 08 — Тишина после ответа -->
+      <article class="pin-frame" data-idx="8">
+        <div class="frame-bg" aria-hidden="true">08</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms">08<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status ok">✓ Произнесён</span>
+            <span class="frame-rating hi">Эффективность · <strong>высокая</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms"><em>Тишина</em> после ответа.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Паузы выдержаны — клиент сам добавлял контекст»</p>
+          <p class="frame-label reveal" style="--d:600ms">Мета-паттерн ведения встречи</p>
+        </div>
+      </article>
+
+      <!-- 09 — Развилка Холдинг -->
+      <article class="pin-frame" data-idx="9">
+        <div class="frame-bg" aria-hidden="true">09</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms">09<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status ok">✓ Произнесён</span>
+            <span class="frame-rating hi">Эффективность · <strong>высокая</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms">Развилка о <em>холдинге</em>.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Нас как пилот отправили»</p>
+          <p class="frame-label reveal" style="--d:600ms">Главное стратегическое достижение встречи</p>
+        </div>
+      </article>
+
+      <!-- 10 — Условное ТЗ -->
+      <article class="pin-frame" data-idx="10">
+        <div class="frame-bg" aria-hidden="true">10</div>
+        <div class="frame-left">
+          <p class="frame-label reveal">Ход</p>
+          <div class="frame-number reveal" style="--d:100ms">10<span class="of">/ 10</span></div>
+        </div>
+        <div class="frame-content">
+          <div class="frame-meta reveal" style="--d:200ms">
+            <span class="frame-status miss">★ Импровизация</span>
+            <span class="frame-rating imp">Эффективность · <strong>высокая</strong></span>
+          </div>
+          <h2 class="frame-title reveal" style="--d:320ms">Условное <em>ТЗ</em> для тендера.</h2>
+          <p class="frame-proof reveal" style="--d:480ms">«Не в плане — но сильный ход доверия. Усилил Position»</p>
+          <p class="frame-label reveal" style="--d:600ms">«Мы не боимся сравнения с другими интеграторами»</p>
+        </div>
+      </article>
+
+    </div>
+
+    <footer class="pin-foot">
+      <div>Ploy · 5 высоких · 3 частично · 1 импровизация</div>
+      <div class="progress-track">
+        <div class="fill" id="ploy-fill"></div>
+        <div class="ticks" id="ploy-ticks"></div>
+      </div>
+      <div class="right">Ploy</div>
+    </footer>
+
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 10 · PATTERN DIVIDER                                         -->
+<!-- ============================================================ -->
+<section class="scene dark divider" id="s-pat-divider" data-screen-label="10 Pattern · Divider" data-name="Pattern" data-step="10">
+  <div class="watermark" aria-hidden="true"><span>Pattern</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>04 · Pattern</em> <span>Типовые провокации клиента</span></div>
+    <div class="mono" style="color:var(--muted-soft)">10 / 15</div>
+  </header>
+
+  <div class="scene-body">
+    <div class="index-block">
+      <p class="label reveal" style="--d:0ms; color:var(--muted-soft)">Элемент</p>
+      <div class="big reveal-mask"><span style="--d:200ms">04</span></div>
+      <div class="of">из 05</div>
+    </div>
+    <div>
+      <h2 class="h-section reveal" style="--d:300ms">
+        Пять провокаций — <em>четыре</em><br />отбиты до старта.
+      </h2>
+      <p class="lede reveal" style="--d:600ms">
+        Pattern — типовые ситуации, в которых наша рамка может быть сломана клиентом. К встрече заранее зафиксированы 10 контр-паттернов. На встрече проявилось пять — все нейтрализованы или отбиты.
+      </p>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div></div>
+    <div class="mono" style="color:var(--muted-soft)">Divider · Pattern</div>
+  </footer>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 11 · PATTERN · VERTICAL PIN-TIMELINE                         -->
+<!-- ============================================================ -->
+<section class="scene v-pin-scene" id="s-pat-vpin"
+         data-screen-label="11 Pattern · Cards" data-name="Pattern" data-step="11"
+         style="--frame-count: 5;">
+  <div class="v-pin-stage">
+
+    <header class="v-pin-head">
+      <div class="marker"><em>04 · Pattern</em> <span>Сработавшие контр-паттерны</span></div>
+      <div class="counter">
+        <span class="now" id="pat-now">00</span>
+        <span class="of">/ 04</span>
+      </div>
+      <div class="mono">11 / 15</div>
+    </header>
+
+    <div class="v-pin-track" id="pat-track">
+
+      <!-- INTRO -->
+      <article class="v-pin-frame intro" data-idx="0">
+        <div class="frame-bg" aria-hidden="true">Pattern</div>
+        <div class="v-content" style="grid-column: 1 / -1; max-width: 64ch">
+          <p class="frame-label reveal" style="--d:80ms">04 · Pattern · 4 провокации</p>
+          <h2 style="font-family:var(--serif); font-weight:500; line-height:1.0; letter-spacing:-0.018em; font-size: clamp(42px, 5.2vw, 88px); color:var(--ink); margin:0" class="reveal" style="--d:160ms">
+            Цитата клиента — наша реакция — <em style="font-style:italic; color:var(--carmine)">результат.</em>
+          </h2>
+          <p class="frame-label reveal" style="--d:320ms" style="color:var(--carmine)">↓ Скрольте вниз</p>
+        </div>
+      </article>
+
+      <!-- 01 — Провокация на дестабилизацию -->
+      <article class="v-pin-frame" data-idx="1">
+        <div class="frame-bg" aria-hidden="true">01</div>
+        <div class="v-left">
+          <p class="frame-label reveal">Провокация № 01</p>
+          <div class="v-number reveal" style="--d:100ms">01<span class="of">/ 04</span></div>
+          <p class="frame-label reveal" style="--d:200ms">Провокация на дестабилизацию</p>
+        </div>
+        <div class="v-content">
+          <p class="v-quote reveal" style="--d:300ms">«Производство труб или вы не готовились ко встрече просто? Вы должны были зайти на сайт познакомиться с нами»</p>
+          <p class="v-reply reveal" style="--d:480ms">Спокойная апелляция к анкете: «согласно информации, мы идём по анкете». Без оправданий и без эскалации.</p>
+          <div class="v-verdict reveal" style="--d:620ms">✓ Отбита</div>
+        </div>
+      </article>
+
+      <!-- 02 — Запрос цены без scope -->
+      <article class="v-pin-frame" data-idx="2">
+        <div class="frame-bg" aria-hidden="true">02</div>
+        <div class="v-left">
+          <p class="frame-label reveal">Провокация № 02</p>
+          <div class="v-number reveal" style="--d:100ms">02<span class="of">/ 04</span></div>
+          <p class="frame-label reveal" style="--d:200ms">Запрос цены без scope</p>
+        </div>
+        <div class="v-content">
+          <p class="v-quote reveal" style="--d:300ms">«Меня интересует бюджет проекта… можете озвучить либо целиком, либо по очередям. Хотя бы вилку»</p>
+          <p class="v-reply reveal" style="--d:480ms">Не названа цифра. Объяснили, что бюджет зависит от структуры программы. Контр-паттерн №4 в чистом виде.</p>
+          <div class="v-verdict reveal" style="--d:620ms">✓ Нейтрализована</div>
+        </div>
+      </article>
+
+      <!-- 03 — Запрос гарантий -->
+      <article class="v-pin-frame" data-idx="3">
+        <div class="frame-bg" aria-hidden="true">03</div>
+        <div class="v-left">
+          <p class="frame-label reveal">Провокация № 03</p>
+          <div class="v-number reveal" style="--d:100ms">03<span class="of">/ 04</span></div>
+          <p class="frame-label reveal" style="--d:200ms">Запрос гарантий</p>
+        </div>
+        <div class="v-content">
+          <p class="v-quote reveal" style="--d:300ms">«Какие гарантии вы даёте клиентам? Что не получится так, что мы окажемся и без сапа, и без вашей системы?»</p>
+          <p class="v-reply reveal" style="--d:480ms">Описание процесса экспресс-обследования: выявление функциональных разрывов до старта работ.</p>
+          <div class="v-verdict reveal" style="--d:620ms">✓ Нейтрализована</div>
+        </div>
+      </article>
+
+      <!-- 04 — Сжатие хронометража -->
+      <article class="v-pin-frame" data-idx="4">
+        <div class="frame-bg" aria-hidden="true">04</div>
+        <div class="v-left">
+          <p class="frame-label reveal">Провокация № 04</p>
+          <div class="v-number reveal" style="--d:100ms">04<span class="of">/ 04</span></div>
+          <p class="frame-label reveal" style="--d:200ms">Сжатие хронометража</p>
+        </div>
+        <div class="v-content">
+          <p class="v-quote reveal" style="--d:300ms">«Просьба уложиться чуть поменьше, в пределах 30–40 минут, следующая встреча тоже запланирована»</p>
+          <p class="v-reply reveal" style="--d:480ms">Корректное согласование: «давайте разберём формат, посмотрим, как мы ложимся в 30 минут».</p>
+          <div class="v-verdict reveal" style="--d:620ms">✓ Отбита</div>
+        </div>
+      </article>
+
+    </div>
+
+    <footer class="v-pin-foot">
+      <div>Pattern · 4 из 5 паттернов отбиты или нейтрализованы</div>
+      <div class="progress-vert">
+        <div class="fill" id="pat-fill"></div>
+      </div>
+      <div class="right">Pattern</div>
+    </footer>
+
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 12 · PLAN DIVIDER                                            -->
+<!-- ============================================================ -->
+<section class="scene dark divider" id="s-plan-divider" data-screen-label="12 Plan · Divider" data-name="Plan" data-step="12">
+  <div class="watermark" aria-hidden="true"><span>Plan</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>05 · Plan</em> <span>Хронометраж по четырём тактам</span></div>
+    <div class="mono" style="color:var(--muted-soft)">12 / 15</div>
+  </header>
+
+  <div class="scene-body">
+    <div class="index-block">
+      <p class="label reveal" style="--d:0ms; color:var(--muted-soft)">Элемент</p>
+      <div class="big reveal-mask"><span style="--d:200ms">05</span></div>
+      <div class="of">из 05</div>
+    </div>
+    <div>
+      <h2 class="h-section reveal" style="--d:300ms">
+        Шестьдесят минут <em>сжаты</em><br />до сорока.
+      </h2>
+      <p class="lede reveal" style="--d:600ms">
+        Plan — четыре такта переговоров, каждый со своим набором ходов и контрольных точек. Принудительное сжатие времени по запросу клиента в открытии встречи распределилось неравномерно.
+      </p>
+      <p class="lede reveal" style="--d:750ms" style="margin-top:18px">
+        Три из четырёх контрольных точек — <em style="color:var(--carmine); font-style:italic">в зелёной ветви</em>.
+      </p>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div></div>
+    <div class="mono" style="color:var(--muted-soft)">Divider · Plan</div>
+  </footer>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 13 · PLAN · HORIZONTAL DOCK + KT REVEAL                      -->
+<!-- ============================================================ -->
+<section class="scene dock-scene" id="s-plan-dock" data-screen-label="13 Plan · Dock" data-name="Plan" data-step="13">
+  <div class="dock-stage">
+    <div class="dock-bg-num" aria-hidden="true">4</div>
+
+    <header class="dock-head">
+      <div class="marker"><em>05 · Plan</em> <span>План · факт · отклонение</span></div>
+      <div class="mono">13 / 15</div>
+    </header>
+
+    <div>
+      <p class="kicker reveal" style="--d:0ms; color:var(--carmine); font-size:11px; letter-spacing:0.22em; text-transform:uppercase; font-weight:600; font-family:var(--sans)">Четыре такта встречи</p>
+      <h2 class="dock-title reveal" style="--d:120ms; margin-top:14px">
+        Сжатие на 33% — <em>10 минут</em><br>осели на Такте 4
+      </h2>
+    </div>
+
+    <div class="dock-row-wrap">
+      <div class="dock-row" id="dock-row">
+        <article class="dock-card" data-idx="0">
+          <span class="label">Такт 1 · Открытие</span>
+          <div class="num"><em>0—8</em><span class="unit">мин</span></div>
+          <div class="planfact"><span>план <strong>0–15</strong></span><span>факт <strong>0–8</strong></span></div>
+          <p class="desc">Сценарий открытия, Зеркало анкеты, Срок-разрыв. КТ-1 «Спонсор в комнате» — зелёная.</p>
+          <div class="delta plus">— 7 мин</div>
+        </article>
+        <article class="dock-card" data-idx="1">
+          <span class="label">Такт 2 · Профиль</span>
+          <div class="num"><em>8—25</em><span class="unit">мин</span></div>
+          <div class="planfact"><span>план <strong>15–30</strong></span><span>факт <strong>8–25</strong></span></div>
+          <p class="desc">Ploy 4 «Профиль филиалов» — главный ход. Архитектура раскрыта глубже плана.</p>
+          <div class="delta plus">+ 2 мин</div>
+        </article>
+        <article class="dock-card" data-idx="2">
+          <span class="label">Такт 3 · Развилки</span>
+          <div class="num"><em>25—35</em><span class="unit">мин</span></div>
+          <div class="planfact"><span>план <strong>30–45</strong></span><span>факт <strong>25–35</strong></span></div>
+          <p class="desc">Развилка «Холдинг» закрыта блестяще. «Нас как пилот отправили» — ключевой ответ встречи.</p>
+          <div class="delta plus">— 5 мин</div>
+        </article>
+        <article class="dock-card" data-idx="3">
+          <span class="label">Такт 4 · Финал</span>
+          <div class="num"><em>35—40</em><span class="unit">мин</span></div>
+          <div class="planfact"><span>план <strong>45–60</strong></span><span>факт <strong>35–40</strong></span></div>
+          <p class="desc">Контакты зафиксированы. Условное ТЗ предложено. Финальный выбор формата не предъявлен.</p>
+          <div class="delta minus">— 10 мин</div>
+        </article>
+      </div>
+    </div>
+
+    <div class="dock-kt-block" id="dock-kt-block">
+      <p class="kt-label">Контрольные точки встречи</p>
+      <div class="dock-kt-row">
+        <div class="dock-kt green">
+          <span class="label">КТ-1</span>
+          <h5>Спонсор в комнате?</h5>
+          <span class="verdict">✓ Зелёная ветвь</span>
+        </div>
+        <div class="dock-kt green">
+          <span class="label">КТ-2</span>
+          <h5>Профиль клиента понятен?</h5>
+          <span class="verdict">✓ Зелёная ветвь</span>
+        </div>
+        <div class="dock-kt yellow">
+          <span class="label">КТ-3</span>
+          <h5>Развилки 3 и 4 закрыты?</h5>
+          <span class="verdict">~ Жёлтая · частично</span>
+        </div>
+        <div class="dock-kt green">
+          <span class="label">КТ-4</span>
+          <h5>Следующий шаг зафиксирован?</h5>
+          <span class="verdict">✓ Зелёная · Формат А</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock-progress" aria-hidden="true">
+      <div class="fill" id="dock-fill"></div>
+      <div class="ticks">
+        <span data-i="0"></span><span data-i="1"></span><span data-i="2"></span><span data-i="3"></span><span data-i="4"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 14 · STRENGTHEN / WEAKEN POSITION — interactive focus card  -->
+<!-- ============================================================ -->
+<section class="scene" id="s-sw" data-screen-label="14 Усилило / Ослабило" data-name="Position" data-step="14">
+  <div class="watermark" aria-hidden="true"><span>±</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>Резюме</em> <span>Что усилило · что ослабило Position</span></div>
+    <div class="mono">14 / 15</div>
+  </header>
+
+  <div class="scene-body focus-body">
+
+    <div class="focus-top">
+      <p class="kicker reveal" style="--d:0ms">Резюме защиты</p>
+      <h2 class="focus-title reveal" style="--d:120ms">
+        Position <em>сохранена.</em>
+      </h2>
+    </div>
+
+    <div class="focus-stage-row">
+      <div class="focus-side green" id="fs-plus">
+        <span class="big reveal" style="--d:240ms">6</span>
+        <span class="lbl reveal" style="--d:340ms">— усилило</span>
+      </div>
+
+      <div class="focus-card-area">
+        <article class="focus-card reveal" id="focus-card" style="--d:420ms">
+          <div class="focus-card__head">
+            <span class="focus-card__index" id="fc-idx">01 / 08</span>
+            <span class="focus-card__chip green" id="fc-chip">Усилило Position</span>
+          </div>
+          <h3 class="focus-card__title" id="fc-title">Сценарий открытия <em>дословно</em>.</h3>
+          <p class="focus-card__detail" id="fc-detail">Рамка встречи захвачена с первой минуты. Клиент принял план.</p>
+        </article>
+      </div>
+
+      <div class="focus-side red" id="fs-minus">
+        <span class="big reveal" style="--d:280ms">2</span>
+        <span class="lbl reveal" style="--d:380ms">— ослабило</span>
+      </div>
+    </div>
+
+    <nav class="focus-nav reveal" id="focus-nav" style="--d:600ms">
+      <span class="focus-nav-label">Все восемь точек:</span>
+      <button class="fdot green active" data-i="0"><span class="stem"></span><span class="dot"></span><span class="n">01</span></button>
+      <button class="fdot green" data-i="1"><span class="stem"></span><span class="dot"></span><span class="n">02</span></button>
+      <button class="fdot green" data-i="2"><span class="stem"></span><span class="dot"></span><span class="n">03</span></button>
+      <button class="fdot green" data-i="3"><span class="stem"></span><span class="dot"></span><span class="n">04</span></button>
+      <button class="fdot green" data-i="4"><span class="stem"></span><span class="dot"></span><span class="n">05</span></button>
+      <button class="fdot green" data-i="5"><span class="stem"></span><span class="dot"></span><span class="n">06</span></button>
+      <span class="fdot-sep"></span>
+      <button class="fdot red" data-i="6"><span class="stem"></span><span class="dot"></span><span class="n">07</span></button>
+      <button class="fdot red" data-i="7"><span class="stem"></span><span class="dot"></span><span class="n">08</span></button>
+      <span class="focus-foot-hint">→ Кликайте или подождите</span>
+    </nav>
+
+  </div>
+
+  <footer class="scene-foot">
+    <div></div>
+    <div class="mono">Position · Summary</div>
+  </footer>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- 15 · FINAL SCORECARD + CLOSING                               -->
+<!-- ============================================================ -->
+<section class="scene dark finale" id="s-finale" data-screen-label="15 Финал" data-name="Финал" data-step="15">
+  <div class="watermark" aria-hidden="true"><span>9·10</span></div>
+
+  <header class="scene-head">
+    <div class="marker"><em>Итог защиты</em> <span>Сводная оценка по 5P</span></div>
+    <div class="mono" style="color:var(--muted-soft)">15 / 15</div>
+  </header>
+
+  <div class="scene-body" style="grid-template-rows: auto auto 1fr auto; gap: clamp(24px, 4vh, 56px);">
+    <div>
+      <p class="kicker reveal" style="--d:0ms" style="color:var(--carmine-soft)">Резюме защиты</p>
+      <h2 class="finale-title" style="margin-top:18px">
+        <span class="reveal-mask"><span style="--d:120ms"><em>Position</em> сохранена.</span></span><br />
+        <span class="reveal-mask"><span style="--d:300ms">Сделка идёт</span></span><br />
+        <span class="reveal-mask"><span style="--d:460ms">на наших условиях.</span></span>
+      </h2>
+    </div>
+
+    <div class="scorecard reveal-fade" style="--d:700ms">
+      <div class="scoreitem">
+        <span class="name">Position</span>
+        <div class="score">9<span class="of">/ 10</span></div>
+        <p>Сохранена практически везде. 10 из 11 индикаторов в зелёной зоне.</p>
+      </div>
+      <div class="scoreitem">
+        <span class="name">Perspective</span>
+        <div class="score">9<span class="of">/ 10</span></div>
+        <p>Реализована полностью. Главный приз — Формат А — по инициативе клиента.</p>
+      </div>
+      <div class="scoreitem">
+        <span class="name">Ploy</span>
+        <div class="score">8<span class="of">/ 10</span></div>
+        <p>5 ходов с высокой эффективностью, 3 частично, 1 в резерве.</p>
+      </div>
+      <div class="scoreitem">
+        <span class="name">Pattern</span>
+        <div class="score">9<span class="of">/ 10</span></div>
+        <p>Все 5 клиентских паттернов отбиты или нейтрализованы.</p>
+      </div>
+      <div class="scoreitem">
+        <span class="name">Plan</span>
+        <div class="score">8<span class="of">/ 10</span></div>
+        <p>В условиях сжатия с 60 до 40 минут — 3 из 4 КТ в зелёной ветви.</p>
+      </div>
+    </div>
+
+    <div></div>
+
+    <div class="finale-foot">
+      <div class="col reveal" style="--d:900ms">
+        <h5>Главный приз</h5>
+        <p>Согласие на <em>Формат А</em> — диагностический этап 2–3 недели — достигнут по инициативе клиента в Такте 4 встречи.</p>
+      </div>
+      <div class="col reveal" style="--d:980ms">
+        <h5>Итоговая оценка</h5>
+        <p><em>9 из 10.</em> Попадание в «Лучший квадрант» 5P-метрики стратегии. Все главные ходы реализованы.</p>
+      </div>
+      <div class="col reveal" style="--d:1060ms">
+        <h5>Обратная связь клиента</h5>
+        <p><em>«Уложились в 40 минут более позитивно, чем с той группой»</em> — даже от стороны, игравшей роль Заказчика.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="scene-foot">
+    <div class="marker"><span class="mono" style="color:var(--muted-soft)">15 / 15</span></div>
+    <div class="progress" aria-hidden="true">
+      <div class="track" style="background:var(--navy-line)"><div class="dots" style="opacity:1"></div></div>
+    </div>
+    <div style="color:var(--muted-soft)">Финал</div>
+  </footer>
+</section>
+
+
+<!-- script for progress dots + reveal animations -->
+<script>
+(function(){
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  // build progress dots
+  const dotsEl = document.getElementById('progress-dots');
+  if(dotsEl){
+    dotsEl.innerHTML = scenes.map((_,i)=>`<span data-i="${i}"></span>`).join('');
+  }
+  function setProgress(activeIdx){
+    if(!dotsEl) return;
+    dotsEl.querySelectorAll('span').forEach((s,i)=>{
+      s.classList.toggle('active', i<=activeIdx);
+    });
+  }
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting && e.intersectionRatio > 0.35){
+        e.target.classList.add('in');
+        const idx = scenes.indexOf(e.target);
+        setProgress(idx);
+        // notify parent for speaker notes (no notes registered but harmless)
+        window.parent.postMessage({slideIndexChanged: idx}, '*');
+      } else if (e.intersectionRatio < 0.15){
+        e.target.classList.remove('in');
+      }
+    });
+  }, { threshold: [0, 0.15, 0.35, 0.6, 1] });
+  scenes.forEach(s=>io.observe(s));
+
+  // ---------- HORIZONTAL PIN-SCENES ----------
+  const pinScenes = Array.from(document.querySelectorAll('.pin-scene'));
+  pinScenes.forEach(setupPinScene);
+
+  // ---------- VERTICAL PIN-SCENES (Pattern) ----------
+  const vPinScenes = Array.from(document.querySelectorAll('.v-pin-scene'));
+  vPinScenes.forEach(setupVPinScene);
+
+  // ---------- DOCK-SCENE (Plan) ----------
+  const dockScenes = Array.from(document.querySelectorAll('.dock-scene'));
+  dockScenes.forEach(setupDockScene);
+
+  // ---------- PASSPORT — per-letter reveal on hover ----------
+  setupPassportHover();
+
+  // ---------- FOCUS CARD (slide 14) ----------
+  setupFocusCard();
+
+  function setupPinScene(scene){
+    const track  = scene.querySelector('.pin-track');
+    const frames = Array.from(scene.querySelectorAll('.pin-frame'));
+    const fill   = scene.querySelector('.progress-track .fill');
+    const ticksEl= scene.querySelector('.progress-track .ticks');
+    const nowEl  = scene.querySelector('.pin-head .counter .now');
+    const N = frames.length;
+    if (!track || !N) return;
+
+    // build progress ticks
+    if (ticksEl){
+      ticksEl.innerHTML = frames.map((_,i)=>`<span data-i="${i}"></span>`).join('');
+    }
+    const tickSpans = ticksEl ? Array.from(ticksEl.querySelectorAll('span')) : [];
+
+    const seen = new Set();
+    // intro is always seen
+    frames[0].classList.add('seen');
+    seen.add(0);
+
+    let raf = null;
+    let lastIdx = -1;
+
+    function update(){
+      raf = null;
+      const rect = scene.getBoundingClientRect();
+      const total = scene.offsetHeight - window.innerHeight;
+      if (total <= 0) return;
+      const scrolled = Math.max(0, Math.min(total, -rect.top));
+      const pct = scrolled / total;
+      const maxShift = (N - 1) * window.innerWidth;
+      track.style.transform = `translate3d(${-pct * maxShift}px, 0, 0)`;
+      if (fill) fill.style.width = (pct * 100) + '%';
+
+      const idx = Math.max(0, Math.min(N - 1, Math.round(pct * (N - 1))));
+      if (idx !== lastIdx){
+        lastIdx = idx;
+        frames.forEach((f, i)=> f.classList.toggle('active', i === idx));
+        tickSpans.forEach((t, i)=> t.classList.toggle('active', i <= idx));
+        // mark current + everything between as seen (so reveals stay shown)
+        // also pre-reveal the next frame to avoid blank fade-out during pan
+        for (let i = 0; i <= Math.min(N - 1, idx + 1); i++){
+          if (!seen.has(i)){
+            seen.add(i);
+            frames[i].classList.add('seen');
+          }
+        }
+        if (nowEl){
+          nowEl.textContent = idx === 0 ? '00' : String(idx).padStart(2,'0');
+        }
+      }
+    }
+    function onScroll(){
+      if (raf) return;
+      raf = requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', ()=>{ lastIdx = -1; update(); });
+    update();
+  }
+
+  // ============================================================
+  // VERTICAL PIN-SCENE (Pattern)
+  // ============================================================
+  function setupVPinScene(scene){
+    const track  = scene.querySelector('.v-pin-track');
+    const frames = Array.from(scene.querySelectorAll('.v-pin-frame'));
+    const fill   = scene.querySelector('.progress-vert .fill');
+    const nowEl  = scene.querySelector('.v-pin-head .counter .now');
+    const N = frames.length;
+    if (!track || !N) return;
+
+    const seen = new Set();
+    frames[0].classList.add('seen'); seen.add(0);
+
+    let raf = null;
+    let lastIdx = -1;
+
+    function update(){
+      raf = null;
+      const rect = scene.getBoundingClientRect();
+      const total = scene.offsetHeight - window.innerHeight;
+      if (total <= 0) return;
+      const scrolled = Math.max(0, Math.min(total, -rect.top));
+      const pct = scrolled / total;
+      const maxShift = (N - 1) * window.innerHeight;
+      track.style.transform = `translate3d(0, ${-pct * maxShift}px, 0)`;
+      if (fill) fill.style.width = (pct * 100) + '%';
+
+      const idx = Math.max(0, Math.min(N - 1, Math.round(pct * (N - 1))));
+      if (idx !== lastIdx){
+        lastIdx = idx;
+        frames.forEach((f, i)=> f.classList.toggle('active', i === idx));
+        for (let i = 0; i <= Math.min(N - 1, idx + 1); i++){
+          if (!seen.has(i)){ seen.add(i); frames[i].classList.add('seen'); }
+        }
+        if (nowEl){
+          nowEl.textContent = idx === 0 ? '00' : String(idx).padStart(2,'0');
+        }
+      }
+    }
+    function onScroll(){
+      if (raf) return;
+      raf = requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', ()=>{ lastIdx = -1; update(); });
+    update();
+  }
+
+  // ============================================================
+  // DOCK-SCENE (Plan) — cards slide in from right, dock in place
+  // KT block appears once all docked
+  // ============================================================
+  function setupDockScene(scene){
+    const cards   = Array.from(scene.querySelectorAll('.dock-card'));
+    const ktBlock = scene.querySelector('.dock-kt-block');
+    const fill    = scene.querySelector('.dock-progress .fill');
+    const ticks   = Array.from(scene.querySelectorAll('.dock-progress .ticks span'));
+    const N = cards.length;
+    if (!cards.length) return;
+
+    let raf = null;
+    function update(){
+      raf = null;
+      const rect = scene.getBoundingClientRect();
+      const total = scene.offsetHeight - window.innerHeight;
+      if (total <= 0) return;
+      const scrolled = Math.max(0, Math.min(total, -rect.top));
+      const pct = scrolled / total;
+      if (fill) fill.style.width = (pct * 100) + '%';
+
+      // phases: 0..0.2 card1, 0.2..0.4 card2, 0.4..0.6 card3, 0.6..0.8 card4, 0.8..1.0 KT
+      const phaseLen = 0.20;
+      const dockEnd  = 0.18; // each card actually animates 0..0.18 of phase to leave a small pause
+
+      cards.forEach((card, i)=>{
+        const phaseStart = i * phaseLen;
+        const p = Math.max(0, Math.min(1, (pct - phaseStart) / dockEnd));
+        // ease-out cubic
+        const eased = 1 - Math.pow(1 - p, 3);
+        const off = (1 - eased) * 140; // travels from 140vw to 0
+        card.style.transform = `translate3d(${off}vw, 0, 0)`;
+        card.style.opacity = p > 0.02 ? '1' : '0';
+        card.classList.toggle('docked', p >= 1);
+      });
+
+      // ticks: each marker activates when its card docks; tick 5 = KT reveal
+      ticks.forEach((t, i)=>{
+        const trigger = i < N ? (i + 1) * phaseLen : 0.85;
+        t.classList.toggle('active', pct >= trigger - 0.02);
+      });
+
+      // KT block reveals once all 4 docked (pct >= 0.82)
+      if (ktBlock){
+        const ktP = Math.max(0, Math.min(1, (pct - 0.82) / 0.18));
+        if (ktP > 0.5) ktBlock.classList.add('in');
+        else ktBlock.classList.remove('in');
+      }
+    }
+    function onScroll(){
+      if (raf) return;
+      raf = requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    window.addEventListener('resize', update);
+    update();
+  }
+
+  // ============================================================
+  // PASSPORT — per-letter typewriter reveal on hover
+  // ============================================================
+  function setupPassportHover(){
+    const rows = document.querySelectorAll('.passport-rows .prow');
+    rows.forEach(row=>{
+      const val = row.querySelector('.val');
+      if (val) wrapLetters(val);
+
+      // hover only — value hides when cursor leaves
+      row.addEventListener('mouseenter', ()=>{
+        row.classList.add('armed');
+      });
+      row.addEventListener('mouseleave', ()=>{
+        row.classList.remove('armed');
+      });
+    });
+  }
+
+  // ============================================================
+  // FOCUS CARD (slide 14) — interactive item selector
+  // ============================================================
+  function setupFocusCard(){
+    const ITEMS = [
+      { kind:'plus',  title:'Сценарий открытия <em>дословно</em>.',
+        detail:'Рамка встречи захвачена с первой минуты. Клиент принял план.' },
+      { kind:'plus',  title:'Спокойствие на <em>провокации</em>.',
+        detail:'На «вы не готовились?» — апелляция к анкете без оправданий. Показала, что мы не реагируем на эмоциональное давление.' },
+      { kind:'plus',  title:'Цена — <em>без scope</em>.',
+        detail:'Отказ называть бюджет без структуры программы. Операционализация Position «Партнёр по рискам», а не подрядчик.' },
+      { kind:'plus',  title:'Развилка <em>«Холдинг»</em> закрыта блестяще.',
+        detail:'«Нас как пилот отправили» — меняет тон коммуникации на следующих встречах в нашу пользу.' },
+      { kind:'plus',  title:'<em>Условное ТЗ</em> для тендера.',
+        detail:'Импровизационный жест доверия: «мы не боимся сравнения с другими интеграторами». Не входил в план — усилил Position.' },
+      { kind:'plus',  title:'Инициатива клиента — <em>Формат А</em>.',
+        detail:'ФД сам запросил оценку экспресс-обследования. Лучшее доказательство сохранённой Position.' },
+      { kind:'minus', title:'Команда <em>не подключалась</em>.',
+        detail:'Функциональные архитекторы не произносили содержательных реплик. Клиент не видит, кто реально будет работать на проекте.' },
+      { kind:'minus', title:'«Зеркало анкеты» — <em>методически</em>.',
+        detail:'Ploy 9 работал, но рамка не озвучена явно. Между «делать ход» и «делать ход так, чтобы клиент понимал структуру» — большая разница.' }
+    ];
+
+    const card    = document.getElementById('focus-card');
+    const idxEl   = document.getElementById('fc-idx');
+    const chipEl  = document.getElementById('fc-chip');
+    const titleEl = document.getElementById('fc-title');
+    const detEl   = document.getElementById('fc-detail');
+    const fsPlus  = document.getElementById('fs-plus');
+    const fsMinus = document.getElementById('fs-minus');
+    const nav     = document.getElementById('focus-nav');
+    const dots    = nav ? Array.from(nav.querySelectorAll('.fdot')) : [];
+    if (!card || !dots.length) return;
+
+    let current = 0;
+    let timer = null;
+    let userInteracted = false;
+    let sceneInView = false;
+
+    function render(i){
+      const item = ITEMS[i];
+      if (!item) return;
+      // crossfade
+      card.classList.add('swap');
+      setTimeout(()=>{
+        idxEl.textContent  = String(i + 1).padStart(2,'0') + ' / 08';
+        chipEl.textContent = item.kind === 'plus' ? 'Усилило Position' : 'Ослабило Position';
+        chipEl.classList.toggle('green', item.kind === 'plus');
+        chipEl.classList.toggle('red',   item.kind === 'minus');
+        titleEl.innerHTML  = item.title;
+        detEl.textContent  = item.detail;
+        // sync sides + nav state
+        dots.forEach((d, j)=> d.classList.toggle('active', j === i));
+        fsPlus  && fsPlus.classList.toggle('dim',  item.kind !== 'plus');
+        fsMinus && fsMinus.classList.toggle('dim', item.kind !== 'minus');
+        // remove swap → fade in
+        requestAnimationFrame(()=> card.classList.remove('swap'));
+      }, 320);
+      current = i;
+    }
+
+    function next(){
+      const ni = (current + 1) % ITEMS.length;
+      render(ni);
+    }
+
+    function startTimer(){
+      stopTimer();
+      timer = setInterval(()=>{
+        if (sceneInView && !document.hidden) next();
+      }, 4500);
+    }
+    function stopTimer(){
+      if (timer){ clearInterval(timer); timer = null; }
+    }
+
+    dots.forEach(d=>{
+      d.addEventListener('click', ()=>{
+        userInteracted = true;
+        const i = parseInt(d.dataset.i, 10);
+        render(i);
+        // resume autorotate after pause
+        stopTimer();
+        setTimeout(()=>{ if (sceneInView) startTimer(); }, 7000);
+      });
+    });
+
+    // observe section to pause when off-screen
+    const scene = document.getElementById('s-sw');
+    if (scene){
+      const sio = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          sceneInView = e.isIntersecting && e.intersectionRatio > 0.4;
+          if (sceneInView) startTimer();
+          else stopTimer();
+        });
+      }, { threshold: [0, 0.4, 0.7] });
+      sio.observe(scene);
+    }
+
+    // initial render (no swap) — already set in HTML, but ensure state sync
+    dots.forEach((d, j)=> d.classList.toggle('active', j === 0));
+  }
+
+  function wrapLetters(el){
+    // Walk text nodes only, preserve nested elements (em etc).
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) textNodes.push(node);
+    let charIdx = 0;
+    textNodes.forEach(tn=>{
+      const txt = tn.textContent;
+      if (!txt) return;
+      const frag = document.createDocumentFragment();
+      for (const ch of txt){
+        if (ch === ' '){
+          const sp = document.createElement('span');
+          sp.className = 'space';
+          sp.style.setProperty('--ci', charIdx++);
+          sp.textContent = '\u00a0';
+          frag.appendChild(sp);
+        } else {
+          const sp = document.createElement('span');
+          sp.className = 'char';
+          sp.style.setProperty('--ci', charIdx++);
+          sp.textContent = ch;
+          frag.appendChild(sp);
+        }
+      }
+      tn.parentNode.replaceChild(frag, tn);
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
