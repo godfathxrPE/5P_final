@@ -1,6 +1,11 @@
 /* styles/scenes.css */
-/* Стили базового компонента <Scene> и общих примитивов. */
+/* Дизайн-система: типографические примитивы и общие класс-блоки.
+   Используется во всех сценах. Layout (grid, flex, gaps) — пишется
+   в JSX через Tailwind utility, типографика — через эти классы. */
 
+/* ============================================================ */
+/* SCENE SHELL — базовый <section> компонент <Scene> уже его кладёт */
+/* ============================================================ */
 .scene {
   position: relative;
   min-height: 100vh;
@@ -10,4 +15,253 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: clamp(20px, 3vh, 40px);
+}
+
+/* ============================================================ */
+/* MARKER — лейбл в шапке сцены: "01 · Position · Где команда..." */
+/* ============================================================ */
+.marker {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.marker em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--carmine);
+  margin-right: 4px;
+}
+.marker span {
+  color: var(--muted);
+}
+
+/* На тёмных сценах carmine остаётся, остальной marker светлеет */
+.scene.dark .marker {
+  color: var(--paper);
+}
+.scene.dark .marker span {
+  color: var(--muted-soft);
+}
+
+/* ============================================================ */
+/* MONO-TAG — моноширинный счётчик "01 / 15" */
+/* ============================================================ */
+.mono-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.scene.dark .mono-tag {
+  color: var(--muted-soft);
+}
+
+/* ============================================================ */
+/* KICKER — мелкий красный заголовок над h2 */
+/* "Кейс" / "Итоговая оценка встречи" / "Цитата из встречи" */
+/* ============================================================ */
+.kicker {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--carmine);
+  margin: 0;
+}
+.scene.dark .kicker {
+  color: var(--carmine-soft);
+}
+
+/* ============================================================ */
+/* LABEL — нейтральный мелкий заголовок над блоком */
+/* "5P-метрика стратегии" / "Эффект" / "Элемент" */
+/* ============================================================ */
+.label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+}
+.scene.dark .label {
+  color: var(--muted-soft);
+}
+
+/* ============================================================ */
+/* H-SECTION — крупный засечковый заголовок сцены (divider, passport) */
+/* "Навигатор + Партнёр по рискам" */
+/* ============================================================ */
+.h-section {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(38px, 4.8vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+  margin: 0;
+}
+.h-section em {
+  font-style: italic;
+  color: var(--carmine);
+  font-weight: 500;
+}
+.scene.dark .h-section em {
+  color: var(--carmine-soft);
+}
+
+/* ============================================================ */
+/* LEDE — лид-абзац после заголовка */
+/* ============================================================ */
+.lede {
+  font-family: var(--sans);
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 56ch;
+  margin: 24px 0 0 0;
+}
+.lede em {
+  font-style: italic;
+  color: var(--carmine);
+}
+.scene.dark .lede {
+  color: var(--ink-soft);
+}
+.scene.dark .lede em {
+  color: var(--carmine-soft);
+}
+
+/* ============================================================ */
+/* HERO-TITLE — отдельная типографика для первой сцены */
+/* "5P / Защитный пакет." */
+/* ============================================================ */
+.hero-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(64px, 10vw, 168px);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+  color: var(--paper);
+  margin: 0;
+}
+.hero-title .num {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--carmine-soft);
+}
+.hero-title .word2 {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--carmine-soft);
+}
+
+/* ============================================================ */
+/* INDEX-BLOCK — крупный «01 из 05» в divider-сценах */
+/* ============================================================ */
+.index-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.index-block .big {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(120px, 16vw, 260px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--carmine-soft);
+}
+.index-block .of {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--muted-soft);
+}
+
+/* ============================================================ */
+/* WATERMARK — крупный фоновый текст ("5P", "case", "Position") */
+/* Position: absolute, не влияет на layout */
+/* ============================================================ */
+.watermark {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(180px, 24vw, 380px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--paper-soft);
+  opacity: 0.55;
+}
+.watermark.left {
+  right: auto;
+  left: -4vw;
+}
+.scene.dark .watermark {
+  color: var(--navy-soft);
+  opacity: 0.6;
+}
+/* На фоне watermark всегда лежит — сам контент должен быть z-index: 1 */
+.scene > *:not(.watermark) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================ */
+/* HERO-SUB — три колонки команда/клиент/встреча */
+/* ============================================================ */
+.hero-sub {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 60px);
+  margin-top: clamp(40px, 6vh, 80px);
+  max-width: 880px;
+}
+.hero-sub h4 {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-soft);
+  margin: 0 0 8px 0;
+}
+.hero-sub p {
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--paper);
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .hero-sub {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+/* ============================================================ */
+/* MARKER-ROW — крупный лейбл над hero-title */
+/* "Стратегия 5P Минцберга · Кейс КВОИТ" */
+/* ============================================================ */
+.marker-row {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--carmine-soft);
 }
