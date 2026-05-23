@@ -18,10 +18,10 @@
   --carmine-soft: #E73D5C;
   --gold-mute:    #C8B997;
 
-  /* Шрифты — ссылаются на CSS-переменные от next/font */
-  --serif: var(--font-lora), "PT Serif", Georgia, serif;
-  --sans:  var(--font-onest), "Inter", system-ui, sans-serif;
-  --mono:  var(--font-jetbrains-mono), ui-monospace, monospace;
+  /* Шрифты — прямые имена @font-face семейств из styles/fonts.css */
+  --serif: 'Lora', 'PT Serif', Georgia, serif;
+  --sans:  'Onest', 'Inter', system-ui, sans-serif;
+  --mono:  'JetBrains Mono', ui-monospace, monospace;
 
   /* Spacing */
   --section-pad-x: clamp(40px, 7vw, 140px);
