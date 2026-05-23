@@ -18,14 +18,15 @@
 }
 
 /* ============================================================ */
-/* MARKER — лейбл в шапке сцены: "01 · Position Где команда..."  */
+/* MARKER — лейбл в шапке сцены: "01 · POSITION ГДЕ КОМАНДА..."  */
+/* Соответствует .marker в 5P_final.html — UPPERCASE из .scene-head */
 /* ============================================================ */
 .marker {
   font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.02em;   /* почти 0 — обычный набор, без капса */
-  text-transform: none;     /* ← ЯВНО убираем — на случай если кто-то унаследовал */
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;   /* ← возвращаем как в исходнике */
   color: var(--ink);
   line-height: 1.4;
 }
@@ -33,8 +34,10 @@
   font-family: var(--serif);
   font-style: italic;
   font-weight: 600;
+  letter-spacing: 0.02em;      /* у em меньше tracking, как в исходнике */
+  text-transform: none;        /* em внутри маркера НЕ uppercase */
   color: var(--carmine);
-  margin-right: 4px;
+  margin-right: 6px;
 }
 .marker span {
   color: var(--muted);
@@ -190,37 +193,58 @@
 
 /* ============================================================ */
 /* WATERMARK — крупный фоновый текст ("5P", "case", "Position") */
-/* Position: absolute, не влияет на layout                       */
+/* ТОЧНО соответствует .watermark в 5P_final.html               */
 /* ============================================================ */
 .watermark {
   position: absolute;
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
+  inset: 0;                              /* растягивается на всю сцену */
   pointer-events: none;
   user-select: none;
-  z-index: 0;
+  display: flex;
+  align-items: center;                   /* центрирование по вертикали через flex */
+  justify-content: flex-end;             /* прижимается вправо */
+  padding: 0 var(--section-pad-x);
   font-family: var(--serif);
   font-weight: 600;
-  font-size: clamp(180px, 24vw, 380px);
+  font-style: italic;                    /* ← КРИТИЧНО, в исходнике italic */
+  font-size: clamp(280px, 38vw, 720px);  /* в 2 раза крупнее предыдущего */
   line-height: 0.85;
   letter-spacing: -0.04em;
-  color: var(--paper-soft);
-  /* opacity убрана — цвет уже достаточно бледный сам по себе */
+  color: rgba(20, 21, 27, 0.045);        /* очень бледный, через alpha */
+  white-space: nowrap;
+  z-index: 0;
+  overflow: hidden;
 }
 
 .watermark.left {
-  right: auto;
-  left: -4vw;
+  justify-content: flex-start;
+}
+
+.watermark.tight {
+  font-size: clamp(220px, 28vw, 520px);
 }
 
 .scene.dark .watermark {
-  color: var(--navy-soft);
+  color: rgba(250, 247, 242, 0.05);
 }
-/* На фоне watermark всегда лежит — сам контент должен быть z-index: 1 */
-.scene > *:not(.watermark) {
+
+/* ============================================================ */
+/* SCENE-BODY — контейнер контента, лежит над watermark         */
+/* Соответствует .scene-body в 5P_final.html                    */
+/* ============================================================ */
+.scene-body {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  display: grid;
+  align-items: center;
+  width: 100%;
+}
+
+/* Шапка и подвал тоже над watermark */
+.scene > header,
+.scene > footer {
+  position: relative;
+  z-index: 2;
 }
 
 /* ============================================================ */
