@@ -18,13 +18,16 @@
 }
 
 /* ============================================================ */
-/* MARKER — лейбл в шапке сцены: "01 · Position · Где команда..." */
+/* MARKER — лейбл в шапке сцены: "01 · Position Где команда..."  */
 /* ============================================================ */
 .marker {
   font-family: var(--sans);
   font-size: 12px;
-  letter-spacing: 0.06em;
+  font-weight: 400;
+  letter-spacing: 0.02em;   /* почти 0 — обычный набор, без капса */
+  text-transform: none;     /* ← ЯВНО убираем — на случай если кто-то унаследовал */
   color: var(--ink);
+  line-height: 1.4;
 }
 .marker em {
   font-family: var(--serif);
@@ -187,7 +190,7 @@
 
 /* ============================================================ */
 /* WATERMARK — крупный фоновый текст ("5P", "case", "Position") */
-/* Position: absolute, не влияет на layout */
+/* Position: absolute, не влияет на layout                       */
 /* ============================================================ */
 .watermark {
   position: absolute;
@@ -203,15 +206,16 @@
   line-height: 0.85;
   letter-spacing: -0.04em;
   color: var(--paper-soft);
-  opacity: 0.55;
+  /* opacity убрана — цвет уже достаточно бледный сам по себе */
 }
+
 .watermark.left {
   right: auto;
   left: -4vw;
 }
+
 .scene.dark .watermark {
   color: var(--navy-soft);
-  opacity: 0.6;
 }
 /* На фоне watermark всегда лежит — сам контент должен быть z-index: 1 */
 .scene > *:not(.watermark) {
