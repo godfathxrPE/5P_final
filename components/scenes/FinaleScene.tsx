@@ -72,7 +72,11 @@ export function FinaleScene({ data, index, total }: Props) {
         </div>
       </div>
 
-      <SceneFooter right="Финал" />
+      <SceneFooter
+        right="Финал"
+        index={index}
+        total={total}
+      />
     </>
   );
 }

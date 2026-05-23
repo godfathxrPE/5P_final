@@ -1,6 +1,7 @@
 // components/primitives/SceneHeader.tsx
-// Универсальная шапка сцены: marker слева + произвольный right-slot справа.
-// Marker — это блок вида "01 · Position · Где команда стояла".
+// Шапка сцены: маркер слева (с красной чертой ::before) + произвольный
+// right-slot справа. Класс scene-head даёт базовую типографику и
+// scoped-override для .marker em (uppercase carmine, не italic).
 
 import type { ReactNode } from 'react';
 import { Reveal } from '../presentation/Reveal';
@@ -8,12 +9,12 @@ import { Reveal } from '../presentation/Reveal';
 type Props = {
   markerEm: string;       // "01 · Position"
   markerText: string;     // "Где команда стояла"
-  right?: ReactNode;      // обычно "01 / 15" в .mono или counter
+  right?: ReactNode;      // "01 / 15" или "v 1.0 · 2026"
 };
 
 export function SceneHeader({ markerEm, markerText, right }: Props) {
   return (
-    <header className="flex items-start justify-between gap-4 w-full">
+    <header className="scene-head">
       <Reveal delay={0}>
         <div className="marker">
           <em>{markerEm}</em> <span>{markerText}</span>
@@ -21,7 +22,7 @@ export function SceneHeader({ markerEm, markerText, right }: Props) {
       </Reveal>
       {right && (
         <Reveal delay={120}>
-          <div className="mono-tag">{right}</div>
+          <div>{right}</div>
         </Reveal>
       )}
     </header>

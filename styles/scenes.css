@@ -66,6 +66,88 @@
 }
 
 /* ============================================================ */
+/* SCENE-HEAD / SCENE-FOOT — шапка и подвал каждой сцены        */
+/* Базовая типографика + scoped-override для .marker em + ::before */
+/* (точно как в 5P_final.html, строки 81-100).                  */
+/* ============================================================ */
+.scene-head,
+.scene-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  position: relative;
+  z-index: 5;
+}
+.scene-head .marker,
+.scene-foot .marker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.scene-head .marker::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 1.5px;
+  background: var(--carmine);
+}
+.scene-head .marker em,
+.scene-foot .marker em {
+  font-family: var(--sans);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--carmine);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  margin-right: 0;
+}
+
+/* ============================================================ */
+/* PROGRESS — статичная дорожка с N точками в scene-foot         */
+/* Активная точка (.active) подсвечена carmine и крупнее.        */
+/* Полностью соответствует .progress в 5P_final.html.            */
+/* ============================================================ */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  margin: 0 32px;
+  max-width: 60vw;
+}
+.progress .track {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+.progress .dots {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.progress .dots span {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted-soft);
+  transform: translateY(-2px);
+}
+.progress .dots span.active {
+  background: var(--carmine);
+  width: 7px;
+  height: 7px;
+  transform: translateY(-3px);
+}
+
+/* ============================================================ */
 /* KICKER — мелкий красный заголовок над h2 */
 /* "Кейс" / "Итоговая оценка встречи" / "Цитата из встречи" */
 /* ============================================================ */

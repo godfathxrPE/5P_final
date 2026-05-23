@@ -69,6 +69,8 @@ export function HeroScene({ data, index, total }: Props) {
       <SceneFooter
         left={<span className="mono-tag">{pad} / {totalPad}</span>}
         right="Hero"
+        index={index}
+        total={total}
       />
     </>
   );

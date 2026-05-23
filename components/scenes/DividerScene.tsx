@@ -51,7 +51,11 @@ export function DividerScene({ data, index, total }: Props) {
         </div>
       </div>
 
-      <SceneFooter right={`Divider · ${data.name}`} />
+      <SceneFooter
+        right={`Divider · ${data.name}`}
+        index={index}
+        total={total}
+      />
     </>
   );
 }
