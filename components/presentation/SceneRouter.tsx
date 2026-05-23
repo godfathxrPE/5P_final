@@ -1,53 +1,81 @@
 // components/presentation/SceneRouter.tsx
-// Маршрутизатор сцен по kind.
-// В этом подспринте — все сцены отображают только название типа + JSON-dump.
-// В спринтах 3-6 каждый case будет возвращать настоящий компонент.
+// Маршрутизатор сцен по kind. В спринте 3.2 включены три типа:
+// hero / divider / finale — остальные пока на DebugPlaceholder
+// и будут реализованы в спринтах 3.3 и 4-6.
 
 import type { Scene } from '@/cases/_types';
 import { Scene as SceneShell } from './Scene';
+import { HeroScene } from '@/components/scenes/HeroScene';
+import { DividerScene } from '@/components/scenes/DividerScene';
+import { FinaleScene } from '@/components/scenes/FinaleScene';
 
-type Props = { scene: Scene; index: number };
+type Props = { scene: Scene; index: number; total: number };
 
-export function SceneRouter({ scene, index }: Props) {
-  // Discriminated union — TypeScript заставит обработать все варианты.
-  // Если добавишь новый kind в _types.ts, но забудешь case здесь —
-  // компилятор выдаст ошибку в default-ветке через assertNever.
+export function SceneRouter({ scene, index, total }: Props) {
   switch (scene.kind) {
     case 'hero':
+      return (
+        <SceneShell
+          id={`s-${index + 1}-hero`}
+          label={scene.label}
+          step={scene.step}
+          dark
+          className="hero"
+        >
+          <HeroScene data={scene} index={index} total={total} />
+        </SceneShell>
+      );
+
+    case 'divider':
+      return (
+        <SceneShell
+          id={`s-${index + 1}-divider`}
+          label={scene.label}
+          step={scene.step}
+          dark
+          className="divider"
+        >
+          <DividerScene data={scene} index={index} total={total} />
+        </SceneShell>
+      );
+
+    case 'finale':
+      return (
+        <SceneShell
+          id={`s-${index + 1}-finale`}
+          label={scene.label}
+          step={scene.step}
+          dark
+          className="finale"
+        >
+          <FinaleScene data={scene} index={index} total={total} />
+        </SceneShell>
+      );
+
     case 'passport':
     case 'metric':
-    case 'divider':
     case 'pin-horizontal':
     case 'pin-vertical':
     case 'prize':
     case 'dock':
-    case 'focus-card':
-    case 'finale': {
-      const isDark =
-        scene.kind === 'hero' ||
-        scene.kind === 'finale' ||
-        scene.kind === 'divider';
-
+    case 'focus-card': {
+      // Эти типы свёрстаются в спринтах 3.3 и 4-6.
       return (
         <SceneShell
           id={`s-${index + 1}-${scene.kind}`}
           label={scene.label}
           step={scene.step}
-          dark={isDark}
         >
           <DebugPlaceholder scene={scene} />
         </SceneShell>
       );
     }
+
     default:
       return assertNever(scene);
   }
 }
 
-/**
- * Временная заглушка. Удалить в спринте 3 — заменить настоящими
- * компонентами из components/scenes/*.
- */
 function DebugPlaceholder({ scene }: { scene: Scene }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

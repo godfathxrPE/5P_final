@@ -20,7 +20,7 @@ export const kvoit: CaseStudy = {
       version: 'v 1.0 · 2026',
       topMarker: 'Стратегия 5P Минцберга · Кейс КВОИТ',
       titleLine1: '5P',
-      titleLine2: 'Защитный пакет.',
+      titleLine2: 'Защитный *пакет*.',
       meta: [
         {
           label: 'Команда',

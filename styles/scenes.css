@@ -158,13 +158,14 @@
 }
 .hero-title .num {
   font-style: italic;
-  font-weight: 400;
-  color: var(--carmine-soft);
+  font-weight: 500;
+  color: var(--carmine);
+  padding-right: 0.04em;
 }
 .hero-title .word2 {
   font-style: italic;
-  font-weight: 400;
-  color: var(--carmine-soft);
+  font-weight: 500;
+  color: var(--paper);
 }
 
 /* ============================================================ */
@@ -248,48 +249,220 @@
 }
 
 /* ============================================================ */
-/* HERO-SUB — три колонки команда/клиент/встреча */
+/* HERO — кастомизация .scene-body и три колонки meta            */
+/* Значения из #s-hero и .hero-sub в 5P_final.html.              */
 /* ============================================================ */
-.hero-sub {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 60px);
-  margin-top: clamp(40px, 6vh, 80px);
-  max-width: 880px;
+.scene.hero .scene-body {
+  align-content: center;
+  gap: clamp(24px, 3vh, 40px);
 }
+.hero-sub {
+  display: flex;
+  gap: clamp(32px, 6vw, 80px);
+  margin-top: clamp(20px, 3vh, 40px);
+  flex-wrap: wrap;
+}
+.hero-sub > div { max-width: 36ch; }
 .hero-sub h4 {
   font-family: var(--sans);
-  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.18em;
+  font-size: 11px;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--muted-soft);
-  margin: 0 0 8px 0;
+  color: var(--carmine);
+  margin: 0 0 10px;
 }
 .hero-sub p {
   font-family: var(--sans);
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--paper);
   margin: 0;
-}
-
-@media (max-width: 720px) {
-  .hero-sub {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
+  color: #D6D9E2;
+  font-size: clamp(14px, 1vw, 16px);
+  line-height: 1.55;
 }
 
 /* ============================================================ */
-/* MARKER-ROW — крупный лейбл над hero-title */
-/* "Стратегия 5P Минцберга · Кейс КВОИТ" */
+/* MARKER-ROW — крупный лейбл над hero-title с красной чертой    */
+/* "Стратегия 5P Минцберга · Кейс КВОИТ"                         */
 /* ============================================================ */
 .marker-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+  color: var(--carmine);
+}
+.marker-row::before {
+  content: "";
+  width: 36px;
+  height: 1.5px;
+  background: var(--carmine);
+}
+
+/* ============================================================ */
+/* DIVIDER — двухколоночный layout, переопределяет .scene-body  */
+/* Значения скопированы из .divider .scene-body / .index-block  */
+/* в 5P_final.html.                                              */
+/* ============================================================ */
+.scene.divider .scene-body {
+  align-content: center;
+  grid-template-columns: minmax(120px, 0.4fr) 1fr;
+  gap: clamp(40px, 8vw, 160px);
+}
+.scene.divider .index-block {
+  font-family: var(--serif);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1vh, 14px);
+}
+.scene.divider .index-block .big {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(120px, 16vw, 260px);
+  line-height: 0.86;
+  color: var(--carmine);
+  letter-spacing: -0.02em;
+}
+.scene.divider .index-block .of {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted-soft);
+  letter-spacing: 0.06em;
+  margin-top: 6px;
+}
+.scene.divider .h-section { color: var(--paper); }
+.scene.divider .h-section em { color: var(--carmine-soft); }
+.scene.divider .lede {
+  color: #D6D9E2;
+  margin-top: clamp(20px, 3vh, 36px);
+  max-width: 52ch;
+}
+
+/* ============================================================ */
+/* SCORECARD — таблица 5×grid в Finale                          */
+/* ============================================================ */
+.scorecard {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: 100%;
+  border-top: 1px solid var(--navy-line);
+  border-bottom: 1px solid var(--navy-line);
+}
+.scoreitem {
+  padding: clamp(28px, 3vh, 48px) clamp(20px, 1.6vw, 32px);
+  border-right: 1px solid var(--navy-line);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.scoreitem:last-child { border-right: none; }
+.scoreitem .name {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(22px, 2vw, 32px);
+  color: var(--paper);
+}
+.scoreitem .score {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(60px, 6.5vw, 110px);
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--carmine-soft);
+  display: flex;
+  align-items: baseline;
+}
+.scoreitem .score .of {
+  font-size: 0.32em;
+  color: #7A8AA3;
+  margin-left: 6px;
+  font-style: italic;
+  font-weight: 400;
+}
+.scoreitem p {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(12.5px, 0.95vw, 14.5px);
+  line-height: 1.5;
+  color: #C0C8D8;
+}
+
+/* ============================================================ */
+/* FINALE — кастомизация .scene-body, title, footer, watermark   */
+/* ============================================================ */
+.scene.finale .scene-body {
+  grid-template-rows: auto auto 1fr auto;
+  gap: clamp(24px, 4vh, 56px);
+  align-content: center;
+}
+.finale-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(56px, 7.5vw, 132px);
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+  max-width: 18ch;
+  margin: 0;
+}
+.finale-title em {
+  font-style: italic;
+  color: var(--carmine);
+}
+.finale-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: clamp(30px, 4vw, 80px);
+  flex-wrap: wrap;
+  margin-top: clamp(30px, 4vh, 60px);
+  padding-top: clamp(24px, 3vh, 36px);
+  border-top: 1px solid var(--navy-line);
+  color: #9BA8C2;
+}
+.finale-foot .col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 32ch;
+}
+.finale-foot .col h5 {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--carmine);
+}
+.finale-foot .col p {
+  margin: 0;
+  color: #C0C8D8;
+  font-size: clamp(13.5px, 1vw, 16px);
+  line-height: 1.5;
+}
+.finale-foot .col p em {
+  color: var(--paper);
+  font-style: italic;
+}
+
+/* watermark в Finale — softer, без italic */
+.scene.finale .watermark {
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(180px, 22vw, 360px);
+  color: rgba(250, 247, 242, 0.04);
+}
+
+@media (max-width: 900px) {
+  .scorecard { grid-template-columns: repeat(2, 1fr); }
+  .scene.divider .scene-body { grid-template-columns: 1fr; gap: 30px; }
+}
+@media (max-width: 720px) {
+  .hero-sub { gap: 20px; }
 }

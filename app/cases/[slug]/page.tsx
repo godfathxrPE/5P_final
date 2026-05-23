@@ -28,7 +28,7 @@ export default async function CasePage({ params }: Props) {
   return (
     <main>
       {study.scenes.map((scene, i) => (
-        <SceneRouter key={i} scene={scene} index={i} />
+        <SceneRouter key={i} scene={scene} index={i} total={study.scenes.length} />
       ))}
     </main>
   );
