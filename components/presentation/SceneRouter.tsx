@@ -92,6 +92,7 @@ export function SceneRouter({ scene, index, total }: Props) {
       );
 
     case 'pin-horizontal':
+    case 'ploy-pin':
     case 'pin-vertical':
     case 'dock':
     case 'focus-card': {
