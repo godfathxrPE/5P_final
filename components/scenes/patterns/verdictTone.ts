@@ -1,5 +1,5 @@
 // Преобразование строки verdict из данных кейса в семантический тон.
-// Используется VerdictPill в two-column FrameStage для выбора цвета
+// Используется VerdictPill в two-column Frame.tsx для выбора цвета
 // pill'а и aria-label.
 //
 // Соглашение по данным: verdict.text — короткая строка типа
