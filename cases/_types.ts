@@ -78,7 +78,7 @@ export type DividerScene = SceneBase & {
 };
 
 // ============================================================
-// 5. PIN-HORIZONTAL (slides 05, 09) — pin + horizontal scroll
+// 5. PIN-HORIZONTAL (slide 05 Position) — pin + horizontal scroll
 // ============================================================
 type PinFrameStatus = 'ok' | 'warn' | 'rsv' | 'imp' | 'miss';
 type PinFrameRating = 'hi' | 'mid' | 'rsv' | 'imp';
@@ -86,7 +86,7 @@ type PinFrameRating = 'hi' | 'mid' | 'rsv' | 'imp';
 export type PinHorizontalScene = SceneBase & {
   kind: 'pin-horizontal';
   marker: { em: string; text: string };
-  counter: { total: string };             // "/ 11" | "/ 10"
+  counter: { total: string };             // "/ 11"
   introFrame: {
     bg: string;                           // фоновый watermark
     label: string;
@@ -97,9 +97,9 @@ export type PinHorizontalScene = SceneBase & {
   frames: Array<{
     idx: string;
     bg: string;
-    labelMain: string;                    // "Индикатор" | "Ход"
+    labelMain: string;                    // "Индикатор"
     status: { kind: PinFrameStatus; text: string };
-    rating?: { kind: PinFrameRating; text: string };  // только в Ploy
+    rating?: { kind: PinFrameRating; text: string };
     title: string;
     proof: string;
     note: string;
@@ -109,16 +109,55 @@ export type PinHorizontalScene = SceneBase & {
 };
 
 // ============================================================
-// 6. PIN-VERTICAL (slide 11) — pin + vertical scroll
+// 5b. PLOY-PIN (slide 09) — pin + horizontal scroll, 10 ходов
+// Структурно близок к pin-horizontal, но семантически отдельный:
+// rating обязателен, footerCaption/footerRight иные, в 4.2+ получит
+// собственный визуальный язык (battle-cards, focus-loop).
 // ============================================================
-export type PinVerticalScene = SceneBase & {
-  kind: 'pin-vertical';
+export type PloyRating = { kind: PinFrameRating; text: string };
+export type PloyStatus = { kind: PinFrameStatus; text: string };
+
+export type PloyMove = {
+  idx: string;                            // "01" .. "10"
+  bg: string;                             // фоновый watermark
+  labelMain: string;                      // "Ход"
+  status: PloyStatus;                     // "✓ Произнесён" | "~ Частично" | ...
+  rating: PloyRating;                     // обязателен в Ploy
+  title: string;                          // "*Срок-разрыв.*"
+  proof: string;                          // «цитата из встречи»
+  note: string;                           // подпись-вердикт
+};
+
+export type PloyPinScene = SceneBase & {
+  kind: 'ploy-pin';
+  marker: { em: string; text: string };
+  counter: { total: string };             // "/ 10"
+  introFrame: {
+    bg: string;
+    label: string;
+    title: string;
+    lede: string;
+    cta: string;
+  };
+  moves: PloyMove[];
+  footerCaption: string;
+  footerRight: string;
+};
+
+// ============================================================
+// 6. PATTERNS-PIN (slide 11) — Combat Frames: strike (quote)/counter (reply)
+// Имя историческое в коде проекта было 'pin-vertical' до спринта 6;
+// переименовано в 'patterns-pin' в спринте 6 (см. PatternsPinScene.tsx).
+// ============================================================
+export type PatternsPinScene = SceneBase & {
+  kind: 'patterns-pin';
   marker: { em: string; text: string };
   counter: { total: string };
   introFrame: {
     bg: string;
     label: string;
     title: string;
+    lede?: string;                        // опционально — не во всех кейсах есть
     cta: string;
   };
   frames: Array<{
@@ -228,7 +267,8 @@ export type Scene =
   | MetricScene
   | DividerScene
   | PinHorizontalScene
-  | PinVerticalScene
+  | PloyPinScene
+  | PatternsPinScene
   | PrizeScene
   | DockScene
   | FocusCardScene

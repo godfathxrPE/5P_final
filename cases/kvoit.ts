@@ -266,7 +266,7 @@ export const kvoit: CaseStudy = {
     // 09 · PLOY PIN (horizontal, 10 ходов + intro)
     // ====================================================================
     {
-      kind: 'pin-horizontal',
+      kind: 'ploy-pin',
       step: 9,
       label: '09 Ploy · Cards',
       name: 'Ploy',
@@ -279,7 +279,7 @@ export const kvoit: CaseStudy = {
         lede: 'Каждый ход — конкретная тактическая опора стратегии. Пять с высокой эффективностью, три частично, один в резерве. Прокручивайте дальше — десять ходов по одному.',
         cta: '→ Скрольте дальше',
       },
-      frames: [
+      moves: [
         {
           idx: '01', bg: '01', labelMain: 'Ход',
           status: { kind: 'ok', text: '✓ Произнесён' },
@@ -386,7 +386,7 @@ export const kvoit: CaseStudy = {
     // 11 · PATTERN V-PIN (vertical, 4 паттерна + intro)
     // ====================================================================
     {
-      kind: 'pin-vertical',
+      kind: 'patterns-pin',
       step: 11,
       label: '11 Pattern · Cards',
       name: 'Pattern',
