@@ -1,7 +1,6 @@
 // components/presentation/SceneRouter.tsx
-// Маршрутизатор сцен по kind. В спринте 3.2 включены три типа:
-// hero / divider / finale — остальные пока на DebugPlaceholder
-// и будут реализованы в спринтах 3.3 и 4-6.
+// Маршрутизатор сцен по kind. На спринте 9 все 11 типов сцен
+// реализованы; DebugPlaceholder удалён за ненадобностью.
 
 import type { Scene } from '@/cases/_types';
 import { Scene as SceneShell } from './Scene';
@@ -15,6 +14,7 @@ import { PloyPinScene } from '@/components/scenes/PloyPinScene';
 import { PositionPinScene } from '@/components/scenes/PositionPinScene';
 import { PatternsPinScene } from '@/components/scenes/PatternsPinScene';
 import { PlanDockScene } from '@/components/scenes/PlanDockScene';
+import { FocusCardScene } from '@/components/scenes/FocusCardScene';
 
 type Props = { scene: Scene; index: number; total: number };
 
@@ -111,49 +111,14 @@ export function SceneRouter({ scene, index, total }: Props) {
       // Phased reveal dashboard: header → 4 cards (stagger) → KT-блок.
       return <PlanDockScene scene={scene} index={index} total={total} />;
 
-    case 'focus-card': {
-      // Эти типы свёрстаются в спринтах 4-6.
-      return (
-        <SceneShell
-          id={`s-${index + 1}-${scene.kind}`}
-          label={scene.label}
-          step={scene.step}
-        >
-          <DebugPlaceholder scene={scene} />
-        </SceneShell>
-      );
-    }
+    case 'focus-card':
+      // Interactive dual-column summary: green plusCount · active card · red minusCount.
+      // Autoplay 5s + клик по fdot-точкам. Первая интерактивная сцена кейса.
+      return <FocusCardScene scene={scene} index={index} total={total} />;
 
     default:
       return assertNever(scene);
   }
-}
-
-function DebugPlaceholder({ scene }: { scene: Scene }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ fontFamily: 'var(--mono)', fontSize: 12, opacity: 0.6 }}>
-        {scene.label} · kind: <strong>{scene.kind}</strong>
-      </div>
-      <h1
-        style={{
-          fontFamily: 'var(--serif)',
-          fontSize: 'clamp(28px, 4vw, 56px)',
-          fontWeight: 500,
-          lineHeight: 1.05,
-          margin: 0,
-        }}
-      >
-        {scene.label}
-      </h1>
-      <details style={{ fontFamily: 'var(--mono)', fontSize: 11, opacity: 0.5 }}>
-        <summary>data</summary>
-        <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-          {JSON.stringify(scene, null, 2)}
-        </pre>
-      </details>
-    </div>
-  );
 }
 
 function assertNever(x: never): never {

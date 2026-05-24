@@ -2812,3 +2812,409 @@
   }
 }
 
+/* ============================================================ */
+/* FOCUS-CARD — sprint 9 · Interactive plus/minus summary         */
+/* Эталон: section#s-sw в 5P_final.html. Dual-column композиция: */
+/* зелёная цифра 6 (усилило) · активная карточка · карминная 2   */
+/* (ослабило). Карточка переключается autoplay (5s) + клик по    */
+/* fdot-точкам. Side numbers диммируются по типу активной карты. */
+/* Watermark ± за всем контентом. Первая интерактивная сцена,    */
+/* не scroll-driven.                                              */
+/* ============================================================ */
+.scene-focus-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* ── WATERMARK (знак ±) ───────────────────────────────────── */
+.focus-card__watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+.focus-card__watermark span {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(16rem, 28vw, 32rem);
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+/* ── HEADER (плавающий absolute-слой) ─────────────────────── */
+.focus-card__header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: clamp(28px, 4vh, 56px) var(--section-pad-x) 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.focus-card__marker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.focus-card__marker::before {
+  content: "";
+  width: 36px;
+  height: 1.5px;
+  background: var(--carmine);
+}
+.focus-card__marker em {
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--carmine);
+}
+
+.focus-card__counter-mono {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+/* ── BODY (основной контент, между header/footer) ────────── */
+.focus-card__body {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(32px, 5vh, 64px);
+  padding:
+    clamp(96px, 13vh, 140px)
+    var(--section-pad-x)
+    clamp(80px, 10vh, 120px);
+}
+
+/* ── TOP (kicker + title слева сверху) ────────────────────── */
+.focus-card__top {
+  max-width: 860px;
+}
+.focus-card__kicker {
+  margin: 0 0 12px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--carmine);
+}
+.focus-card__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(56px, 7vw, 124px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.focus-card__title em {
+  font-style: italic;
+  color: var(--carmine);
+}
+
+/* ── STAGE (3-колоночный grid: число · карточка · число) ─── */
+.focus-card__stage {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(140px, 0.6fr) 1.6fr minmax(120px, 0.45fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 80px);
+  min-height: 0;
+}
+
+/* SIDE — большая цифра + лейбл, диммируется motion-style. */
+.focus-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.focus-side--start {
+  align-items: flex-start;
+  text-align: left;
+}
+.focus-side--end {
+  align-items: flex-end;
+  text-align: right;
+}
+.focus-side--green { color: var(--color-status-ok); }
+.focus-side--red   { color: var(--carmine); }
+
+.focus-side__big {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(120px, 16vw, 240px);
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+  user-select: none;
+}
+.focus-side__lbl {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* CARD STAGE — обёртка активной карточки. */
+.focus-card__stage-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+.focus-card__article {
+  max-width: 720px;
+  text-align: left;
+}
+
+.focus-card__article-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.focus-card__article-index {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.10em;
+  color: var(--muted);
+}
+
+.focus-card__article-chip {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.focus-card__article-chip--green {
+  color: var(--color-status-ok);
+  background: color-mix(in srgb, var(--color-status-ok) 8%, transparent);
+}
+.focus-card__article-chip--red {
+  color: var(--carmine);
+  background: color-mix(in srgb, var(--carmine) 8%, transparent);
+}
+
+.focus-card__article-title {
+  margin: 0 0 18px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(28px, 3.2vw, 50px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.focus-card__article-title em {
+  font-style: italic;
+  color: var(--carmine);
+}
+
+.focus-card__article-detail {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: clamp(15px, 1.1vw, 18px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  /* max-w-50ch допустим: font-size < 32px (правило памяти). */
+  max-width: 50ch;
+}
+
+/* ── NAV (8 fdot-кнопок с разделителем + hint) ───────────── */
+.focus-card__nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.focus-card__nav-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.focus-card__fdot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.55;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  border-radius: 4px;
+}
+.focus-card__fdot:hover {
+  opacity: 0.85;
+}
+.focus-card__fdot.is-active {
+  opacity: 1;
+}
+.focus-card__fdot:focus-visible {
+  outline: 2px solid var(--carmine);
+  outline-offset: 4px;
+}
+
+.focus-card__fdot--green { color: var(--color-status-ok); }
+.focus-card__fdot--red   { color: var(--carmine); }
+
+.focus-card__fdot-dot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: width 0.2s ease, height 0.2s ease;
+}
+.focus-card__fdot.is-active .focus-card__fdot-dot {
+  width: 10px;
+  height: 10px;
+}
+
+.focus-card__fdot-sep {
+  display: block;
+  width: 1px;
+  height: 16px;
+  background: var(--rule);
+  margin: 0 4px;
+}
+
+.focus-card__hint {
+  margin-left: auto;
+  font-family: var(--sans);
+  font-style: italic;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ── FOOTER (плавающий absolute-слой) ─────────────────────── */
+.focus-card__footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--section-pad-x) clamp(20px, 3vh, 32px);
+  z-index: 30;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── Mobile (single column, меньшие side numbers) ─────────── */
+@media (max-width: 768px) {
+  .focus-card__header {
+    padding: clamp(18px, 3vh, 28px) clamp(20px, 6vw, 40px) 0;
+    gap: 12px;
+  }
+  .focus-card__marker {
+    font-size: 10px;
+    gap: 10px;
+  }
+  .focus-card__marker::before {
+    width: 24px;
+  }
+
+  .focus-card__body {
+    padding: clamp(80px, 12vh, 110px) clamp(20px, 6vw, 40px) clamp(72px, 10vh, 96px);
+    gap: clamp(24px, 4vh, 40px);
+  }
+
+  .focus-card__title {
+    font-size: clamp(40px, 9vw, 72px);
+  }
+
+  .focus-card__stage {
+    grid-template-columns: 1fr;
+    gap: clamp(20px, 4vh, 32px);
+  }
+
+  .focus-side {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .focus-side--start,
+  .focus-side--end {
+    align-items: baseline;
+    text-align: left;
+  }
+  .focus-side__big {
+    font-size: clamp(80px, 22vw, 140px);
+  }
+
+  .focus-card__article {
+    text-align: left;
+  }
+  .focus-card__article-title {
+    font-size: clamp(24px, 6vw, 36px);
+  }
+
+  .focus-card__nav {
+    gap: 12px;
+  }
+  .focus-card__hint {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .focus-card__footer {
+    padding: 0 clamp(20px, 6vw, 40px) clamp(16px, 3vh, 24px);
+  }
+}
+
