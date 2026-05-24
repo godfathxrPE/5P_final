@@ -11,6 +11,7 @@ import { FinaleScene } from '@/components/scenes/FinaleScene';
 import { PassportScene } from '@/components/scenes/PassportScene';
 import { MetricScene } from '@/components/scenes/MetricScene';
 import { PrizeScene } from '@/components/scenes/PrizeScene';
+import { PloyPinScene } from '@/components/scenes/PloyPinScene';
 
 type Props = { scene: Scene; index: number; total: number };
 
@@ -91,8 +92,11 @@ export function SceneRouter({ scene, index, total }: Props) {
         </SceneShell>
       );
 
-    case 'pin-horizontal':
     case 'ploy-pin':
+      // Сцена сама рендерит собственный <section> — 5 вертикальных слайдов.
+      return <PloyPinScene scene={scene} />;
+
+    case 'pin-horizontal':
     case 'pin-vertical':
     case 'dock':
     case 'focus-card': {

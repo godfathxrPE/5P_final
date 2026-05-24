@@ -954,3 +954,473 @@
 @media (max-width: 720px) {
   .hero-sub { gap: 20px; }
 }
+
+/* ============================================================ */
+/* SCENE: PLOY — 5 vertical slides (sprint 4)                    */
+/* Заголовок + 4 группы по rating.kind. Карты с CSS 3D-flip.     */
+/* ============================================================ */
+
+.scene-ploy {
+  display: block;
+  padding: 0;
+  background: var(--paper);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Slide common ── */
+.ploy-slide {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: clamp(80px, 10vh, 120px) var(--section-pad-x);
+  overflow: hidden;
+}
+
+.ploy-slide__watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(180px, 22vw, 360px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.ploy-slide--hi  .ploy-slide__watermark { color: rgba(42, 139, 87, 0.06); }
+.ploy-slide--mid .ploy-slide__watermark { color: rgba(200, 148, 31, 0.07); }
+.ploy-slide--rsv .ploy-slide__watermark { color: rgba(20, 21, 27, 0.04); }
+.ploy-slide--imp .ploy-slide__watermark { color: rgba(209, 31, 61, 0.07); }
+.ploy-slide--header .ploy-slide__watermark { color: rgba(20, 21, 27, 0.04); }
+
+.ploy-slide__header {
+  position: absolute;
+  top: clamp(80px, 12vh, 140px);
+  left: var(--section-pad-x);
+  max-width: 48ch;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ploy-slide__counter {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin: 0;
+}
+
+.ploy-slide__title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(32px, 3.6vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+}
+
+.ploy-slide__description {
+  font-family: var(--sans);
+  font-size: clamp(14px, 1vw, 17px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 44ch;
+  margin: 0;
+}
+
+/* ── Header slide ── */
+.ploy-slide--header {
+  justify-content: center;
+}
+
+.ploy-header__content {
+  position: relative;
+  z-index: 2;
+  max-width: 64ch;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-self: flex-start;
+}
+
+.ploy-header__content .frame-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+  margin: 0;
+}
+
+.ploy-header__content .frame-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(42px, 5vw, 76px);
+  line-height: 0.98;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+  margin: 0;
+  white-space: pre-line;
+}
+
+.ploy-header__content .frame-title em {
+  color: var(--carmine);
+}
+
+.ploy-header__content .frame-lede {
+  font-family: var(--sans);
+  font-size: clamp(15px, 1.1vw, 18px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.ploy-header__content .frame-hint {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--carmine);
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.ploy-header__anchor {
+  position: absolute;
+  bottom: 10vh;
+  right: clamp(40px, 8vw, 120px);
+  width: 120px;
+  height: 160px;
+  z-index: 2;
+  overflow: hidden;
+  contain: layout paint;
+}
+
+.ploy-header__anchor .anchor-card {
+  position: absolute;
+  width: 100px;
+  height: 140px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(20, 21, 27, 0.06);
+}
+
+.ploy-header__anchor .anchor-card--1 { transform: translate(0, 0) rotate(-4deg); }
+.ploy-header__anchor .anchor-card--2 { transform: translate(8px, -4px) rotate(2deg); }
+.ploy-header__anchor .anchor-card--3 { transform: translate(16px, -8px) rotate(8deg); }
+
+/* ── Cards layer ── */
+.ploy-slide__cards {
+  position: relative;
+  width: 100%;
+  height: 60vh;
+  z-index: 1;
+}
+
+.ploy-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220px;
+  height: 320px;
+  perspective: 1200px;
+  transition: transform 0.6s cubic-bezier(.2, .65, .2, 1);
+}
+
+.ploy-card__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 0.7s cubic-bezier(.4, .15, .25, 1);
+  transition-delay: inherit;
+  /* Радиус + клиппинг на родителе — обходит Chromium-баг, при котором
+     preserve-3d + backface-visibility + border-radius на ребёнке
+     рендерит прямоугольные углы при rotation. */
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ploy-card.is-flipped .ploy-card__inner {
+  transform: rotateY(180deg);
+}
+
+.ploy-card__back,
+.ploy-card__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 8px 24px rgba(20, 21, 27, 0.1), 0 2px 4px rgba(20, 21, 27, 0.06);
+}
+
+/* ── Рубашка — цвет группы ── */
+.ploy-card__back {
+  border: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ploy-card--hi .ploy-card__back {
+  background: #E8F2EC;
+  border-color: rgba(42, 139, 87, 0.3);
+}
+.ploy-card--mid .ploy-card__back {
+  background: #F8EFDB;
+  border-color: rgba(200, 148, 31, 0.3);
+}
+.ploy-card--rsv .ploy-card__back {
+  background: var(--paper-soft);
+  border-color: var(--rule);
+}
+.ploy-card--imp .ploy-card__back {
+  background: #F8E0E5;
+  border-color: rgba(209, 31, 61, 0.35);
+}
+
+.ploy-card__back-pattern {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  position: relative;
+}
+
+.ploy-card--hi .ploy-card__back-pattern { border: 2px solid rgba(42, 139, 87, 0.4); }
+.ploy-card--hi .ploy-card__back-pattern::after {
+  content: '\2713';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  font-size: 28px;
+  color: rgba(42, 139, 87, 0.5);
+}
+
+.ploy-card--mid .ploy-card__back-pattern { border: 2px solid rgba(200, 148, 31, 0.4); }
+.ploy-card--mid .ploy-card__back-pattern::after {
+  content: '~';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 36px;
+  color: rgba(200, 148, 31, 0.6);
+}
+
+.ploy-card--rsv .ploy-card__back-pattern { border: 2px solid var(--muted-soft); }
+.ploy-card--rsv .ploy-card__back-pattern::after {
+  content: '\2014';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  font-size: 28px;
+  color: var(--muted);
+}
+
+.ploy-card--imp .ploy-card__back-pattern { border: 2px solid rgba(209, 31, 61, 0.45); }
+.ploy-card--imp .ploy-card__back-pattern::after {
+  content: '\2605';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  font-size: 24px;
+  color: rgba(209, 31, 61, 0.6);
+}
+
+/* ── Лицо карты ── */
+.ploy-card__face {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transform: rotateY(180deg);
+}
+
+.ploy-card__num {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.ploy-card__title {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.08;
+  color: var(--ink);
+  margin: 0;
+}
+
+.ploy-card__title em {
+  color: var(--carmine);
+}
+
+.ploy-card__proof {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.42;
+  color: var(--ink-soft);
+  border-left: 2px solid var(--carmine);
+  padding-left: 12px;
+  margin: 0;
+}
+
+.ploy-card__note {
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  margin-top: auto;
+  margin-bottom: 0;
+}
+
+/* ── prefers-reduced-motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .ploy-card__inner {
+    transition: none !important;
+    transform: rotateY(180deg) !important;
+  }
+  .ploy-card {
+    transition: none !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ── Mobile (<768px) ── */
+@media (max-width: 768px) {
+  .ploy-slide {
+    min-height: auto;
+    padding: 60px var(--section-pad-x);
+  }
+  .ploy-slide__watermark { font-size: 96px; }
+  .ploy-slide__header {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin-bottom: 40px;
+  }
+  .ploy-slide__cards {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ploy-card {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    min-height: 220px;
+    transform: none !important;
+    perspective: none;
+  }
+  .ploy-card__inner {
+    transform: rotateY(180deg);
+    transition: none;
+  }
+  .ploy-card__back { display: none; }
+  .ploy-card__face {
+    transform: none;
+    position: relative;
+  }
+}
+
+/* ── HOVER SPREAD на overlapping карты ── */
+/* Соседи раздвигаются через sibling-селекторы, без JS.                */
+/* --card-x и --card-rotation пробрасываются inline-стилем компонента, */
+/* чтобы соседи возвращались к своей базовой позиции в веере.          */
+.ploy-slide__cards .ploy-card {
+  cursor: pointer;
+}
+
+.ploy-slide__cards .ploy-card:hover {
+  z-index: 100;
+  transform:
+    translate(-50%, -50%)
+    translateX(var(--card-x, 0px))
+    translateY(-12px)
+    rotate(0deg)
+    scale(1.06);
+  box-shadow:
+    0 16px 40px rgba(20, 21, 27, 0.18),
+    0 4px 8px rgba(20, 21, 27, 0.1);
+  /* Сбрасываем inline stagger-delay — hover должен срабатывать сразу. */
+  transition-delay: 0s !important;
+}
+
+.ploy-slide__cards .ploy-card:hover + .ploy-card {
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--card-x, 0px) + 100px))
+    rotate(var(--card-rotation, 0deg))
+    scale(1);
+  transition-delay: 0s !important;
+}
+
+.ploy-slide__cards .ploy-card:has(+ .ploy-card:hover) {
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--card-x, 0px) - 100px))
+    rotate(var(--card-rotation, 0deg))
+    scale(1);
+  transition-delay: 0s !important;
+}
+
+/* prefers-reduced-motion: только z-index, без движения соседей */
+@media (prefers-reduced-motion: reduce) {
+  .ploy-slide__cards .ploy-card:hover {
+    transform:
+      translate(-50%, -50%)
+      translateX(var(--card-x, 0px))
+      rotate(var(--card-rotation, 0deg)) !important;
+  }
+  .ploy-slide__cards .ploy-card:hover + .ploy-card,
+  .ploy-slide__cards .ploy-card:has(+ .ploy-card:hover) {
+    transform:
+      translate(-50%, -50%)
+      translateX(var(--card-x, 0px))
+      rotate(var(--card-rotation, 0deg)) !important;
+  }
+}
