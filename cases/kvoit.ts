@@ -386,7 +386,7 @@ export const kvoit: CaseStudy = {
     // 11 · PATTERN V-PIN (vertical, 4 паттерна + intro)
     // ====================================================================
     {
-      kind: 'pin-vertical',
+      kind: 'patterns-pin',
       step: 11,
       label: '11 Pattern · Cards',
       name: 'Pattern',

@@ -145,16 +145,19 @@ export type PloyPinScene = SceneBase & {
 };
 
 // ============================================================
-// 6. PIN-VERTICAL (slide 11) — pin + vertical scroll
+// 6. PATTERNS-PIN (slide 11) — Combat Frames: strike (quote)/counter (reply)
+// Имя историческое в коде проекта было 'pin-vertical' до спринта 6;
+// переименовано в 'patterns-pin' в спринте 6 (см. PatternsPinScene.tsx).
 // ============================================================
-export type PinVerticalScene = SceneBase & {
-  kind: 'pin-vertical';
+export type PatternsPinScene = SceneBase & {
+  kind: 'patterns-pin';
   marker: { em: string; text: string };
   counter: { total: string };
   introFrame: {
     bg: string;
     label: string;
     title: string;
+    lede?: string;                        // опционально — не во всех кейсах есть
     cta: string;
   };
   frames: Array<{
@@ -265,7 +268,7 @@ export type Scene =
   | DividerScene
   | PinHorizontalScene
   | PloyPinScene
-  | PinVerticalScene
+  | PatternsPinScene
   | PrizeScene
   | DockScene
   | FocusCardScene
