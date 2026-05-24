@@ -8,6 +8,9 @@
 // Sprint 5.2: аномалия теперь читается тремя каналами — цвет + размер
 // + ритм. Warn-точка крупнее (+25%), и у неё с соседом-снизу есть
 // дополнительный gap (см. .is-warn-edge в CSS).
+//
+// Sprint 8.2: CSS-классы переименованы __track* → __rail*, чтобы
+// освободить базовый __track для главного motion-трека сцены.
 
 import { motion, useReducedMotion } from 'framer-motion';
 import type { PinHorizontalScene as PinHorizontalSceneData } from '@/cases/_types';
@@ -24,7 +27,7 @@ export function ProgressTrack({ frames, activeIndex }: Props) {
 
   return (
     <ol
-      className="position-pin__track"
+      className="position-pin__rail"
       aria-label="Прогресс по индикаторам"
     >
       {frames.map((frame, i) => {
@@ -40,9 +43,9 @@ export function ProgressTrack({ frames, activeIndex }: Props) {
           <li
             key={frame.idx}
             className={[
-              'position-pin__track-item',
+              'position-pin__rail-item',
               isActive ? 'is-active' : isPast ? 'is-past' : 'is-future',
-              `position-pin__track-item--${frame.status.kind}`,
+              `position-pin__rail-item--${frame.status.kind}`,
               isWarnEdge ? 'is-warn-edge' : '',
             ]
               .filter(Boolean)

@@ -1,26 +1,36 @@
 'use client';
 
-// Сцена 05 — Position. Vertical Sticky Reader: внешняя секция в
-// (frames.length + 1) экранов, внутри — sticky-карточка во весь viewport.
-// useScroll отдаёт прогресс 0..1, который дискретизируется в activeIndex
-// 0..frames.length: 0 — introFrame, 1..N — соответствующий frames[i-1].
-// Никакого ScrollTrigger.pin/GSAP — только нативный position: sticky.
+// Сцена 05 — Position (sprint 8.2 · vertical filmstrip + asymmetric).
+// Та же track-механика, что в Pattern 8.1: секция 540vh = 100vh +
+// 11×40vh, sticky-host 100vh, motion-трек 1200vh движется через
+// translateY. Кадры внутри статичны; асимметричная композиция
+// (title слева, status-pill справа сверху, watermark в правом
+// нижнем углу) живёт в Frame.tsx.
 //
-// Sprint 5.1: watermark вынесен на уровень sticky-viewport, чтобы:
-//   1) не обрезался padding-ами карточки/stage,
-//   2) не пере-монтировался AnimatePresence-ом FrameStage,
-//   3) сам кросс-фейдил bg-метку отдельной анимацией.
+// Шаг 40vh — короче, чем у Pattern (65vh): Position длиннее (12
+// кадров против 5), и темп нужен быстрее, иначе секция занимает
+// ~10 экранов скролла без видимой смены контента.
+//
+// ProgressTrack слева сохраняем (sprint 5.2): 11 точек, янтарная
+// аномалия на 09, pulse при первом достижении — единственный
+// носитель сигнала об ослабленном индикаторе после удаления
+// accent-glow с pill.
 
 import { useRef, useState } from 'react';
 import {
+  motion,
   useScroll,
   useMotionValueEvent,
-  motion,
-  AnimatePresence,
+  type MotionValue,
 } from 'framer-motion';
 import type { PinHorizontalScene as PinHorizontalSceneData } from '@/cases/_types';
-import { FrameStage } from './position/FrameStage';
+import { Track } from './position/Track';
 import { ProgressTrack } from './position/ProgressTrack';
+
+// Шаг между кадрами в vh. Короче, чем в Pattern (65vh), потому что
+// Position — 12 кадров против 5: при 65vh-step секция была бы 815vh,
+// что субъективно «тянется».
+const FRAME_STEP_VH = 40;
 
 type Props = { scene: PinHorizontalSceneData };
 
@@ -31,12 +41,10 @@ function getFooterCaption(
   scene: PinHorizontalSceneData,
 ): FooterCaption {
   const total = scene.frames.length;
-
   // На вступительном и финальном кадре — общий итог сцены.
   if (activeIndex === 0 || activeIndex >= total) {
     return { text: scene.footerCaption, tone: 'default' };
   }
-
   const frame = scene.frames[activeIndex - 1];
   if (frame.status.kind === 'warn') {
     return { text: `Индикатор ${frame.idx} · ослаблена`, tone: 'warn' };
@@ -45,9 +53,10 @@ function getFooterCaption(
 }
 
 export function PositionPinScene({ scene }: Props) {
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const totalFrames = scene.frames.length;
-  const totalScreens = totalFrames + 1; // intro + frames
+  const totalScreens = totalFrames + 1; // intro + N
+  const sectionHeight = `calc(100vh + ${(totalScreens - 1) * FRAME_STEP_VH}vh)`;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -57,19 +66,14 @@ export function PositionPinScene({ scene }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    // 12 равных бакетов; при p === 1 floor даёт 12 — клампим в N.
-    const idx = Math.min(Math.floor(p * totalScreens), totalScreens - 1);
-    setActiveIndex((prev) => (prev === idx ? prev : idx));
+    const next = Math.min(
+      totalScreens - 1,
+      Math.max(0, Math.floor(p * totalScreens + 0.05))
+    );
+    setActiveIndex((prev) => (prev === next ? prev : next));
   });
 
   const counterNum = String(activeIndex).padStart(2, '0');
-  const totalNum = String(totalFrames).padStart(2, '0');
-
-  const currentBg =
-    activeIndex === 0
-      ? scene.introFrame.bg
-      : scene.frames[activeIndex - 1].bg;
-
   const footer = getFooterCaption(activeIndex, scene);
 
   return (
@@ -78,68 +82,84 @@ export function PositionPinScene({ scene }: Props) {
       data-step={scene.step}
       aria-labelledby="position-heading"
       className="scene-position-pin"
-      style={{ height: `${totalScreens * 100}vh` }}
+      style={{ height: sectionHeight }}
     >
       <div className="position-pin__sticky">
-        {/* Watermark — отдельный слой во весь sticky-viewport.
-            Не зависит от AnimatePresence карточки, не клипится padding-ом. */}
-        <div className="position-pin__watermark-layer" aria-hidden="true">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={currentBg}
-              className="position-pin__watermark"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {currentBg}
-            </motion.span>
-          </AnimatePresence>
-        </div>
-
-        <header className="position-pin__header">
-          <p className="position-pin__marker">
-            <em>{scene.marker.em}</em>
-            <span> · {scene.marker.text}</span>
-          </p>
-          <div className="position-pin__heading-right">
-            <span className="position-pin__name">{scene.name}</span>
-            <span
-              className="position-pin__counter"
-              aria-live="polite"
-              aria-label={`Индикатор ${counterNum} из ${totalNum}`}
-            >
-              <span className="position-pin__counter-num">{counterNum}</span>
-              <span className="position-pin__counter-sep">/</span>
-              <span className="position-pin__counter-total">{totalNum}</span>
-            </span>
-          </div>
-        </header>
+        <Track scene={scene} scrollYProgress={scrollYProgress} />
 
         <ProgressTrack frames={scene.frames} activeIndex={activeIndex} />
 
-        <FrameStage scene={scene} activeIndex={activeIndex} />
+        <Header
+          markerEm={scene.marker.em}
+          markerText={scene.marker.text}
+          counterNum={counterNum}
+          counterTotal={scene.counter.total}
+          totalFrames={totalFrames}
+        />
 
-        <footer className="position-pin__footer">
-          <span
-            className={`position-pin__footer-caption position-pin__footer-caption--${footer.tone}`}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={`${activeIndex}-${footer.tone}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {footer.text}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-          <span className="position-pin__footer-right">{scene.footerRight}</span>
-        </footer>
+        <Footer
+          caption={footer}
+          right={scene.footerRight}
+          scrollYProgress={scrollYProgress}
+        />
       </div>
     </section>
+  );
+}
+
+function Header({
+  markerEm,
+  markerText,
+  counterNum,
+  counterTotal,
+  totalFrames,
+}: {
+  markerEm: string;
+  markerText: string;
+  counterNum: string;
+  counterTotal: string;
+  totalFrames: number;
+}) {
+  return (
+    <header className="position-pin__header">
+      <p className="position-pin__marker">
+        <em>{markerEm}</em>
+        <span>{markerText}</span>
+      </p>
+      <div
+        className="position-pin__counter"
+        aria-label={`Индикатор ${counterNum} из ${String(totalFrames).padStart(2, '0')}`}
+      >
+        <span className="position-pin__counter-num">{counterNum}</span>
+        <span className="position-pin__counter-total">{counterTotal}</span>
+      </div>
+    </header>
+  );
+}
+
+function Footer({
+  caption,
+  right,
+  scrollYProgress,
+}: {
+  caption: FooterCaption;
+  right: string;
+  scrollYProgress: MotionValue<number>;
+}) {
+  return (
+    <footer className="position-pin__footer">
+      <span
+        className={`position-pin__footer-caption position-pin__footer-caption--${caption.tone}`}
+      >
+        {caption.text}
+      </span>
+      <div className="position-pin__progress">
+        <motion.div
+          className="position-pin__progress-fill"
+          style={{ scaleX: scrollYProgress }}
+        />
+      </div>
+      <span className="position-pin__footer-right">{right}</span>
+    </footer>
   );
 }
