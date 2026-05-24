@@ -18,6 +18,10 @@
   --carmine-soft: #E73D5C;
   --gold-mute:    #C8B997;
 
+  /* Статусы — извлечены из де-факто цветов ploy-card (sprint 4). */
+  --color-status-ok:   #2A8B57;    /* «Сохранена», «Произнесён» */
+  --color-status-warn: #C8941F;    /* «Ослаблена», «Частично» */
+
   /* Шрифты — прямые имена @font-face семейств из styles/fonts.css */
   --serif: 'Lora', 'PT Serif', Georgia, serif;
   --sans:  'Onest', 'Inter', system-ui, sans-serif;

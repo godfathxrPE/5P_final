@@ -12,6 +12,7 @@ import { PassportScene } from '@/components/scenes/PassportScene';
 import { MetricScene } from '@/components/scenes/MetricScene';
 import { PrizeScene } from '@/components/scenes/PrizeScene';
 import { PloyPinScene } from '@/components/scenes/PloyPinScene';
+import { PositionPinScene } from '@/components/scenes/PositionPinScene';
 
 type Props = { scene: Scene; index: number; total: number };
 
@@ -97,6 +98,9 @@ export function SceneRouter({ scene, index, total }: Props) {
       return <PloyPinScene scene={scene} />;
 
     case 'pin-horizontal':
+      // Vertical Sticky Reader: 12 экранов (intro + 11), сцена сама управляет sticky-host.
+      return <PositionPinScene scene={scene} />;
+
     case 'pin-vertical':
     case 'dock':
     case 'focus-card': {
