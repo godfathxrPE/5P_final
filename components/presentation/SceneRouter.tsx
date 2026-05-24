@@ -14,6 +14,7 @@ import { PrizeScene } from '@/components/scenes/PrizeScene';
 import { PloyPinScene } from '@/components/scenes/PloyPinScene';
 import { PositionPinScene } from '@/components/scenes/PositionPinScene';
 import { PatternsPinScene } from '@/components/scenes/PatternsPinScene';
+import { PlanDockScene } from '@/components/scenes/PlanDockScene';
 
 type Props = { scene: Scene; index: number; total: number };
 
@@ -107,6 +108,9 @@ export function SceneRouter({ scene, index, total }: Props) {
       return <PatternsPinScene scene={scene} />;
 
     case 'dock':
+      // Phased reveal dashboard: header → 4 cards (stagger) → KT-блок.
+      return <PlanDockScene scene={scene} index={index} total={total} />;
+
     case 'focus-card': {
       // Эти типы свёрстаются в спринтах 4-6.
       return (
