@@ -956,480 +956,454 @@
 }
 
 /* ============================================================ */
-/* SCENE: PLOY — 5 vertical slides (sprint 4)                    */
-/* Заголовок + 4 группы по rating.kind. Карты с CSS 3D-flip.     */
+/* PLOY PIN — sprint 10 · Vertical filmstrip + asymmetric         */
+/* editorial. Та же track-механика, что в Position 8.2: sticky-host*/
+/* 100vh, motion-трек физически едет вверх. Композиция кадра      */
+/* асимметричная — title слева, status-pill в правом верхнем,     */
+/* rating-метка слева под label, watermark в правом нижнем углу.  */
+/* Полностью заменяет sprint 4 (группировка 5+3+2+1 с 3D-flip).   */
 /* ============================================================ */
-
-.scene-ploy {
+.scene-ploy-pin {
+  position: relative;
   display: block;
-  padding: 0;
-  background: var(--paper);
-  overflow: hidden;
-  position: relative;
-}
-
-/* ── Slide common ── */
-.ploy-slide {
-  position: relative;
   width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: clamp(80px, 10vh, 120px) var(--section-pad-x);
-  overflow: hidden;
-}
-
-.ploy-slide__watermark {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(180px, 22vw, 360px);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-}
-
-.ploy-slide--hi  .ploy-slide__watermark { color: rgba(42, 139, 87, 0.06); }
-.ploy-slide--mid .ploy-slide__watermark { color: rgba(200, 148, 31, 0.07); }
-.ploy-slide--rsv .ploy-slide__watermark { color: rgba(20, 21, 27, 0.04); }
-.ploy-slide--imp .ploy-slide__watermark { color: rgba(209, 31, 61, 0.07); }
-.ploy-slide--header .ploy-slide__watermark { color: rgba(20, 21, 27, 0.04); }
-
-.ploy-slide__header {
-  position: absolute;
-  top: clamp(80px, 12vh, 140px);
-  left: var(--section-pad-x);
-  max-width: 48ch;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.ploy-slide__counter {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-  margin: 0;
-}
-
-.ploy-slide__title {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-style: italic;
-  font-size: clamp(32px, 3.6vw, 56px);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  margin: 0;
-}
-
-.ploy-slide__description {
-  font-family: var(--sans);
-  font-size: clamp(14px, 1vw, 17px);
-  line-height: 1.55;
-  color: var(--ink-soft);
-  max-width: 44ch;
-  margin: 0;
-}
-
-/* ── Header slide ── */
-.ploy-slide--header {
-  justify-content: center;
-}
-
-.ploy-header__content {
-  position: relative;
-  z-index: 2;
-  max-width: 64ch;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-self: flex-start;
-}
-
-.ploy-header__content .frame-label {
-  font-family: var(--sans);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 600;
-  margin: 0;
-}
-
-.ploy-header__content .frame-title {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-style: italic;
-  font-size: clamp(42px, 5vw, 76px);
-  line-height: 0.98;
-  letter-spacing: -0.018em;
-  color: var(--ink);
-  margin: 0;
-  white-space: pre-line;
-}
-
-.ploy-header__content .frame-title em {
-  color: var(--carmine);
-}
-
-.ploy-header__content .frame-lede {
-  font-family: var(--sans);
-  font-size: clamp(15px, 1.1vw, 18px);
-  line-height: 1.55;
-  color: var(--ink-soft);
-  margin: 0;
-}
-
-.ploy-header__content .frame-hint {
-  font-family: var(--sans);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--carmine);
-  font-weight: 600;
-  margin-top: 12px;
-}
-
-.ploy-header__anchor {
-  position: absolute;
-  bottom: 10vh;
-  right: clamp(40px, 8vw, 120px);
-  width: 120px;
-  height: 160px;
-  z-index: 2;
-  overflow: hidden;
-  contain: layout paint;
-}
-
-.ploy-header__anchor .anchor-card {
-  position: absolute;
-  width: 100px;
-  height: 140px;
   background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(20, 21, 27, 0.06);
 }
 
-.ploy-header__anchor .anchor-card--1 { transform: translate(0, 0) rotate(-4deg); }
-.ploy-header__anchor .anchor-card--2 { transform: translate(8px, -4px) rotate(2deg); }
-.ploy-header__anchor .anchor-card--3 { transform: translate(16px, -8px) rotate(8deg); }
-
-/* ── Cards layer ── */
-.ploy-slide__cards {
-  position: relative;
+.ploy-pin__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
   width: 100%;
-  height: 60vh;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* ── TRACK (главный движущийся слой) ─────────────────────── */
+.ploy-pin__track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
   z-index: 1;
 }
 
-.ploy-card {
+/* ── HEADER (плавающий absolute-слой над треком) ──────────── */
+.ploy-pin__header {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 220px;
-  height: 320px;
-  perspective: 1200px;
-  transition: transform 0.6s cubic-bezier(.2, .65, .2, 1);
-}
-
-.ploy-card__inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transform: rotateY(0deg);
-  transition: transform 0.7s cubic-bezier(.4, .15, .25, 1);
-  transition-delay: inherit;
-  /* Радиус + клиппинг на родителе — обходит Chromium-баг, при котором
-     preserve-3d + backface-visibility + border-radius на ребёнке
-     рендерит прямоугольные углы при rotation. */
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.ploy-card.is-flipped .ploy-card__inner {
-  transform: rotateY(180deg);
-}
-
-.ploy-card__back,
-.ploy-card__face {
-  position: absolute;
-  inset: 0;
-  border-radius: 12px;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  box-shadow: 0 8px 24px rgba(20, 21, 27, 0.1), 0 2px 4px rgba(20, 21, 27, 0.06);
-}
-
-/* ── Рубашка — цвет группы ── */
-.ploy-card__back {
-  border: 1px solid var(--rule);
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-}
-
-.ploy-card--hi .ploy-card__back {
-  background: #E8F2EC;
-  border-color: rgba(42, 139, 87, 0.3);
-}
-.ploy-card--mid .ploy-card__back {
-  background: #F8EFDB;
-  border-color: rgba(200, 148, 31, 0.3);
-}
-.ploy-card--rsv .ploy-card__back {
-  background: var(--paper-soft);
-  border-color: var(--rule);
-}
-.ploy-card--imp .ploy-card__back {
-  background: #F8E0E5;
-  border-color: rgba(209, 31, 61, 0.35);
-}
-
-.ploy-card__back-pattern {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  position: relative;
-}
-
-.ploy-card--hi .ploy-card__back-pattern { border: 2px solid rgba(42, 139, 87, 0.4); }
-.ploy-card--hi .ploy-card__back-pattern::after {
-  content: '\2713';
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--sans);
-  font-size: 28px;
-  color: rgba(42, 139, 87, 0.5);
-}
-
-.ploy-card--mid .ploy-card__back-pattern { border: 2px solid rgba(200, 148, 31, 0.4); }
-.ploy-card--mid .ploy-card__back-pattern::after {
-  content: '~';
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 36px;
-  color: rgba(200, 148, 31, 0.6);
-}
-
-.ploy-card--rsv .ploy-card__back-pattern { border: 2px solid var(--muted-soft); }
-.ploy-card--rsv .ploy-card__back-pattern::after {
-  content: '\2014';
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--sans);
-  font-size: 28px;
-  color: var(--muted);
-}
-
-.ploy-card--imp .ploy-card__back-pattern { border: 2px solid rgba(209, 31, 61, 0.45); }
-.ploy-card--imp .ploy-card__back-pattern::after {
-  content: '\2605';
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--sans);
-  font-size: 24px;
-  color: rgba(209, 31, 61, 0.6);
-}
-
-/* ── Лицо карты ── */
-.ploy-card__face {
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  padding: 24px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transform: rotateY(180deg);
-}
-
-.ploy-card__num {
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
-.ploy-card__title {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: clamp(20px, 1.8vw, 26px);
-  line-height: 1.08;
+  gap: 24px;
+  padding: clamp(28px, 4vh, 56px) var(--section-pad-x) 0;
+  z-index: 30;
+  pointer-events: none;
   color: var(--ink);
-  margin: 0;
 }
 
-.ploy-card__title em {
+.ploy-pin__marker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.ploy-pin__marker::before {
+  content: "";
+  width: 36px;
+  height: 1.5px;
+  background: var(--carmine);
+}
+.ploy-pin__marker em {
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   color: var(--carmine);
 }
 
-.ploy-card__proof {
+.ploy-pin__counter {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ploy-pin__counter-num {
   font-family: var(--serif);
   font-style: italic;
-  font-size: 14px;
-  line-height: 1.42;
-  color: var(--ink-soft);
-  border-left: 2px solid var(--carmine);
-  padding-left: 12px;
-  margin: 0;
+  font-weight: 500;
+  font-size: clamp(36px, 3.8vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--carmine);
+}
+.ploy-pin__counter-total {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
 }
 
-.ploy-card__note {
+/* ── FRAME (asymmetric editorial) ────────────────────────── */
+.ploy-pin__frame {
+  position: relative;
+  flex: 0 0 100vh;
+  width: 100%;
+  padding: clamp(96px, 13vh, 140px) var(--section-pad-x) clamp(96px, 12vh, 140px);
+  display: flex;
+  flex-direction: column;
+}
+
+.ploy-pin__frame-bg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding-right: var(--section-pad-x);
+  padding-bottom: clamp(72px, 9vh, 110px);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  z-index: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(14rem, 24vw, 28rem);
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--ink) 4%, transparent);
+  white-space: nowrap;
+}
+
+.ploy-pin__frame-content {
+  position: relative;
+  z-index: 10;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ploy-pin__frame-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(16px, 2vw, 32px);
+}
+
+.ploy-pin__frame-toplabel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ploy-pin__frame-label {
+  margin: 0;
   font-family: var(--sans);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+.ploy-pin__frame-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(22px, 3vh, 38px);
+  max-width: 60%;
+  min-height: 0;
+}
+
+.ploy-pin__title {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
   font-weight: 500;
-  margin-top: auto;
-  margin-bottom: 0;
+  font-size: clamp(48px, 5.5vw, 96px);
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+  /* Без max-width в ch — правило памяти про крупный serif с кириллицей. */
+  max-width: 860px;
+  white-space: pre-line;
+}
+.ploy-pin__title em {
+  font-style: italic;
+  color: var(--carmine);
 }
 
-/* ── prefers-reduced-motion ── */
-@media (prefers-reduced-motion: reduce) {
-  .ploy-card__inner {
-    transition: none !important;
-    transform: rotateY(180deg) !important;
-  }
-  .ploy-card {
-    transition: none !important;
-    transition-delay: 0s !important;
-  }
+.ploy-pin__proof {
+  margin: 0;
+  border-left: 2.5px solid var(--carmine);
+  padding-left: clamp(16px, 1.4vw, 24px);
+  max-width: 680px;
+}
+.ploy-pin__proof blockquote {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(20px, 1.8vw, 28px);
+  line-height: 1.4;
+  color: var(--ink-soft);
 }
 
-/* ── Mobile (<768px) ── */
+.ploy-pin__note {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── INTRO (первый кадр трека) ───────────────────────────── */
+.ploy-pin__intro {
+  position: relative;
+  flex: 0 0 100vh;
+  width: 100%;
+  padding: clamp(96px, 13vh, 140px) var(--section-pad-x) clamp(96px, 12vh, 140px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ploy-pin__intro-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 calc(var(--section-pad-x) * 0.5);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  z-index: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(14rem, 22vw, 28rem);
+  line-height: 0.8;
+  color: color-mix(in srgb, var(--ink) 4%, transparent);
+  white-space: nowrap;
+}
+
+.ploy-pin__intro-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 980px;
+}
+
+.ploy-pin__intro-label {
+  margin: 0 0 clamp(20px, 2.5vh, 32px);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ploy-pin__intro-title {
+  margin: 0 0 clamp(24px, 3vh, 40px);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(42px, 5.2vw, 88px);
+  line-height: 1.0;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+  max-width: 980px;
+  white-space: pre-line;
+}
+.ploy-pin__intro-title em {
+  font-style: italic;
+  color: var(--carmine);
+}
+
+.ploy-pin__intro-lede {
+  margin: 0 0 clamp(24px, 3vh, 40px);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(18px, 1.5vw, 24px);
+  line-height: 1.4;
+  color: var(--ink-soft);
+  max-width: 720px;
+}
+
+.ploy-pin__intro-cta {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--carmine);
+}
+
+/* ── STATUS PILL (унифицирован с Pattern verdict / Position) ── */
+.ploy-pin__pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  white-space: nowrap;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.ploy-pin__pill--ok   { color: var(--color-status-ok); background: color-mix(in srgb, var(--color-status-ok) 8%, transparent); }
+.ploy-pin__pill--warn { color: var(--color-status-warn); background: color-mix(in srgb, var(--color-status-warn) 8%, transparent); }
+.ploy-pin__pill--rsv  { color: var(--muted); background: transparent; }
+.ploy-pin__pill--miss { color: var(--carmine); background: color-mix(in srgb, var(--carmine) 8%, transparent); }
+
+/* ── RATING CHIP (тише, без рамки, дополнительный сигнал) ── */
+.ploy-pin__rating {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  gap: 6px;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ploy-pin__rating--hi  { color: var(--color-status-ok); }
+.ploy-pin__rating--mid { color: var(--color-status-warn); }
+.ploy-pin__rating--rsv { color: var(--muted); }
+.ploy-pin__rating--imp { color: var(--carmine); }
+.ploy-pin__rating-icon {
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* ── FOOTER (плавающий absolute-слой, 3-col grid) ─────────── */
+.ploy-pin__footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: minmax(200px, auto) 1fr minmax(100px, auto);
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+  padding: 0 var(--section-pad-x) clamp(24px, 4vh, 48px);
+  z-index: 30;
+  pointer-events: none;
+}
+
+.ploy-pin__footer-caption {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.3s ease;
+}
+.ploy-pin__footer-caption--warn { color: color-mix(in srgb, var(--color-status-warn) 80%, var(--muted)); }
+.ploy-pin__footer-caption--miss { color: var(--carmine); }
+
+.ploy-pin__progress {
+  position: relative;
+  height: 2px;
+  background: var(--rule);
+}
+.ploy-pin__progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: var(--carmine);
+  transform-origin: 0 50%;
+}
+
+.ploy-pin__footer-right {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-align: right;
+}
+
+/* ── Mobile (main-блок full-width, меньший watermark) ─────── */
 @media (max-width: 768px) {
-  .ploy-slide {
-    min-height: auto;
-    padding: 60px var(--section-pad-x);
+  .ploy-pin__header {
+    padding: clamp(18px, 3vh, 28px) clamp(20px, 6vw, 40px) 0;
+    gap: 12px;
   }
-  .ploy-slide__watermark { font-size: 96px; }
-  .ploy-slide__header {
-    position: relative;
-    top: auto;
-    left: auto;
-    margin-bottom: 40px;
+  .ploy-pin__marker {
+    font-size: 10px;
+    gap: 10px;
   }
-  .ploy-slide__cards {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+  .ploy-pin__marker::before {
+    width: 24px;
   }
-  .ploy-card {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: 100%;
-    height: auto;
-    min-height: 220px;
-    transform: none !important;
-    perspective: none;
+  .ploy-pin__counter-num {
+    font-size: clamp(28px, 7vw, 40px);
   }
-  .ploy-card__inner {
-    transform: rotateY(180deg);
-    transition: none;
+
+  .ploy-pin__frame {
+    padding: clamp(80px, 12vh, 110px) clamp(20px, 6vw, 40px) clamp(96px, 14vh, 130px);
   }
-  .ploy-card__back { display: none; }
-  .ploy-card__face {
-    transform: none;
-    position: relative;
+  .ploy-pin__frame-main {
+    max-width: 100%;
+  }
+  .ploy-pin__title {
+    font-size: clamp(32px, 7vw, 48px);
+  }
+  .ploy-pin__frame-bg {
+    font-size: clamp(8rem, 28vw, 14rem);
+    padding-right: clamp(20px, 6vw, 40px);
+    padding-bottom: clamp(80px, 12vh, 110px);
+  }
+
+  .ploy-pin__intro {
+    padding: clamp(80px, 12vh, 110px) clamp(20px, 6vw, 40px) clamp(96px, 14vh, 130px);
+  }
+  .ploy-pin__intro-title {
+    font-size: clamp(32px, 9vw, 56px);
+    max-width: none;
+  }
+  .ploy-pin__intro-lede {
+    font-size: 16px;
+  }
+
+  .ploy-pin__footer {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 0 clamp(20px, 6vw, 40px) clamp(18px, 3vh, 28px);
+  }
+  .ploy-pin__footer-right {
+    text-align: left;
   }
 }
 
-/* ── HOVER SPREAD на overlapping карты ── */
-/* Соседи раздвигаются через sibling-селекторы, без JS.                */
-/* --card-x и --card-rotation пробрасываются inline-стилем компонента, */
-/* чтобы соседи возвращались к своей базовой позиции в веере.          */
-.ploy-slide__cards .ploy-card {
-  cursor: pointer;
-}
-
-.ploy-slide__cards .ploy-card:hover {
-  z-index: 100;
-  transform:
-    translate(-50%, -50%)
-    translateX(var(--card-x, 0px))
-    translateY(-12px)
-    rotate(0deg)
-    scale(1.06);
-  box-shadow:
-    0 16px 40px rgba(20, 21, 27, 0.18),
-    0 4px 8px rgba(20, 21, 27, 0.1);
-  /* Сбрасываем inline stagger-delay — hover должен срабатывать сразу. */
-  transition-delay: 0s !important;
-}
-
-.ploy-slide__cards .ploy-card:hover + .ploy-card {
-  transform:
-    translate(-50%, -50%)
-    translateX(calc(var(--card-x, 0px) + 100px))
-    rotate(var(--card-rotation, 0deg))
-    scale(1);
-  transition-delay: 0s !important;
-}
-
-.ploy-slide__cards .ploy-card:has(+ .ploy-card:hover) {
-  transform:
-    translate(-50%, -50%)
-    translateX(calc(var(--card-x, 0px) - 100px))
-    rotate(var(--card-rotation, 0deg))
-    scale(1);
-  transition-delay: 0s !important;
-}
-
-/* prefers-reduced-motion: только z-index, без движения соседей */
-@media (prefers-reduced-motion: reduce) {
-  .ploy-slide__cards .ploy-card:hover {
-    transform:
-      translate(-50%, -50%)
-      translateX(var(--card-x, 0px))
-      rotate(var(--card-rotation, 0deg)) !important;
-  }
-  .ploy-slide__cards .ploy-card:hover + .ploy-card,
-  .ploy-slide__cards .ploy-card:has(+ .ploy-card:hover) {
-    transform:
-      translate(-50%, -50%)
-      translateX(var(--card-x, 0px))
-      rotate(var(--card-rotation, 0deg)) !important;
-  }
-}
-
-/* ============================================================ */
-/* POSITION PIN — sprint 5                                       */
-/* 12 экранов скролла (intro + 11 индикаторов) под position:sticky.
-   Без GSAP, без 3D-transforms. */
-/* ============================================================ */
 /* ============================================================ */
 /* POSITION PIN — sprint 8.2 · Vertical filmstrip + asymmetric    */
 /* editorial. Та же track-механика, что в Pattern 8.1: sticky-host */
