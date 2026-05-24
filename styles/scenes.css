@@ -541,9 +541,415 @@
   color: rgba(250, 247, 242, 0.04);
 }
 
+/* ============================================================ */
+/* PASSPORT — двухколоночная сетка + 6 строк с per-letter hover  */
+/* CSS-значения скопированы из 5P_final.html (строки 297-324,    */
+/* 948-1001). Hover-state переведён с JS-класса .armed на :hover, */
+/* потому что в React-порте нет setupPassportHover(). Поведение  */
+/* идентично: при наведении на строку фон, idx и key красятся в  */
+/* carmine, value раскрывается побуквенно через stagger.         */
+/* ============================================================ */
+.passport-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(340px, 1.4fr);
+  gap: clamp(40px, 7vw, 140px);
+  align-items: start;
+  width: 100%;
+}
+.passport-rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+}
+.prow {
+  display: grid;
+  grid-template-columns: 40px 1fr 1.6fr;
+  gap: clamp(12px, 1.6vw, 24px);
+  padding: clamp(14px, 1.8vh, 22px) 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+.prow .idx { color: var(--muted); }
+.prow .key {
+  font-family: var(--serif);
+  font-size: clamp(18px, 1.6vw, 24px);
+  font-style: italic;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.prow .val {
+  font-family: var(--sans);
+  font-size: clamp(14px, 1.05vw, 17px);
+  color: var(--ink);
+  line-height: 1.5;
+}
+.prow .val em {
+  color: var(--carmine);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.passport-rows .hover-hint {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  margin: 0 0 16px;
+  padding-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.passport-rows .hover-hint::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 1px;
+  background: var(--carmine);
+}
+
+.passport-rows .prow {
+  cursor: default;
+  transition: background-color .35s ease;
+}
+.passport-rows .prow .key {
+  cursor: pointer;
+  transition: color .25s ease, transform .35s ease;
+  position: relative;
+  user-select: none;
+}
+.passport-rows .prow .key::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0;
+  height: 1px;
+  background: var(--carmine);
+  transition: width .45s cubic-bezier(.4,.0,.2,1);
+}
+.passport-rows .prow:hover .key { color: var(--carmine); }
+.passport-rows .prow:hover .key::after { width: 100%; }
+.passport-rows .prow:hover { background: rgba(209,31,61,0.025); }
+.passport-rows .prow:hover .idx { color: var(--carmine); }
+
+.passport-rows .prow .val .char,
+.passport-rows .prow .val .space {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity .36s cubic-bezier(.2,.65,.2,1),
+    transform .36s cubic-bezier(.2,.65,.2,1);
+  transition-delay: calc(var(--ci, 0) * 24ms);
+}
+.passport-rows .prow .val .space { width: 0.27em; }
+.passport-rows .prow:hover .val .char,
+.passport-rows .prow:hover .val .space {
+  opacity: 1;
+  transform: none;
+}
+.passport-rows .prow:not(:hover) .val .char,
+.passport-rows .prow:not(:hover) .val .space {
+  transition-delay: 0ms;  /* на un-hover буквы исчезают синхронно */
+}
+.passport-rows .prow .val em {
+  font-style: normal;
+  color: var(--carmine);
+  font-weight: 600;
+}
+.passport-rows .prow:hover .val em .char {
+  font-weight: 600;
+  color: var(--carmine);
+}
+
+/* ============================================================ */
+/* METRIC — двухколоночный stage + SVG-матрица 5P              */
+/* Значения скопированы из 5P_final.html (строки 327-348 +      */
+/* 1010-1163). Анимации .trajectory / .matrix__pin-tag /        */
+/* .traj-origin исходно зависят от класса .scene.in (IO-observer); */
+/* в React-порте такого триггера нет, поэтому даём финальное    */
+/* состояние сразу.                                              */
+/* ============================================================ */
+.metric-stage {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(40px, 7vw, 120px);
+  width: 100%;
+  align-items: center;
+}
+.metric-right {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  align-items: flex-start;
+}
+.metric-score {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  font-size: clamp(180px, 26vw, 440px);
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  position: relative;
+}
+.metric-score .of {
+  font-style: italic;
+  font-size: 0.22em;
+  color: var(--muted);
+  margin-left: 0.1em;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.metric-score .slash {
+  font-size: 0.22em;
+  color: var(--muted-soft);
+  margin: 0 0.04em;
+  font-weight: 300;
+}
+
+.matrix {
+  --m-size: clamp(340px, 36vw, 480px);
+  position: relative;
+  width: var(--m-size);
+  height: var(--m-size);
+  margin: 24px 36px 36px 36px;
+}
+.matrix__frame {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  background:
+    linear-gradient(135deg, rgba(20,21,27,0.018) 0%, rgba(20,21,27,0) 60%);
+}
+.matrix__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.matrix__svg .axis-line  { stroke: var(--ink-soft); stroke-width: 0.75; opacity: 0.55; }
+.matrix__svg .micro-grid { stroke: var(--ink-soft); stroke-width: 0.5;  opacity: 0.18; }
+.matrix__svg .tick       { stroke: var(--ink-soft); stroke-width: 1;    opacity: 0.8; }
+
+/* Траектория сразу в финальном состоянии (без .scene.in триггера). */
+.matrix__svg .trajectory {
+  stroke: var(--carmine);
+  stroke-width: 1.2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 4 7;
+  stroke-dashoffset: 0;
+  opacity: 0.7;
+}
+.matrix__svg .traj-origin {
+  fill: var(--ink-soft);
+  opacity: 0.55;
+}
+
+.matrix__label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  max-width: 46%;
+  font-family: var(--sans);
+}
+.matrix__label .num {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.matrix__label .name {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(15px, 1.1vw, 18px);
+  color: var(--ink-soft);
+  letter-spacing: -0.005em;
+  line-height: 1;
+}
+.matrix__label .desc {
+  font-family: var(--sans);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  font-weight: 400;
+}
+.matrix__label.tl { top: 18px; left: 20px; }
+.matrix__label.tr { top: 18px; right: 20px; align-items: flex-end; text-align: right; }
+.matrix__label.bl { bottom: 18px; left: 20px; }
+.matrix__label.br { bottom: 18px; right: 20px; align-items: flex-end; text-align: right; }
+.matrix__label.tr .name { color: var(--carmine); font-weight: 600; font-style: italic; }
+.matrix__label.tr .num  { color: var(--carmine); }
+
+.matrix__svg .pin-dot {
+  fill: var(--carmine);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 3px 8px rgba(209,31,61,0.45));
+}
+.matrix__svg .ring {
+  fill: none;
+  stroke: var(--carmine);
+  stroke-width: 1.6;
+  opacity: 0;
+  animation: matrixRing 2.6s cubic-bezier(.34,.16,.45,1) infinite;
+}
+.matrix__svg .ring.r2 { animation-delay: 0.86s; }
+.matrix__svg .ring.r3 { animation-delay: 1.73s; }
+@keyframes matrixRing {
+  0%        { r: 6;  opacity: 0.85; stroke-width: 1.8; }
+  90%, 100% { r: 36; opacity: 0;    stroke-width: 0.5; }
+}
+
+.matrix__pin-tag {
+  position: absolute;
+  font-family: var(--sans);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  pointer-events: none;
+  opacity: 1;
+}
+.matrix__pin-tag .coord {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.matrix__pin-tag .lab {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--carmine);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.matrix__pin-tag .lab::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 1px;
+  background: var(--carmine);
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.matrix__axis {
+  position: absolute;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.matrix__axis--x { bottom: -28px; left: 50%; transform: translateX(-50%); }
+.matrix__axis--y {
+  left: -28px; top: 50%;
+  transform-origin: 0 0;
+  transform: translate(0, -50%) rotate(-90deg);
+  white-space: nowrap;
+}
+.matrix__axis em {
+  font-style: italic;
+  color: var(--ink-soft);
+  font-weight: 500;
+  font-family: var(--serif);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ============================================================ */
+/* PRIZE — двухколоночная стадия с editorial-цитатой и result   */
+/* Значения из 5P_final.html (строки 497-533).                  */
+/* ============================================================ */
+.prize-stage {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: clamp(40px, 6vw, 100px);
+  width: 100%;
+  align-items: center;
+}
+.prize-quote {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(28px, 3.4vw, 56px);
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.prize-quote em {
+  font-style: italic;
+  color: var(--carmine);
+}
+.prize-quote .q-mark {
+  display: block;
+  font-size: 1.4em;
+  color: var(--carmine);
+  line-height: 0.6;
+  font-style: italic;
+  margin-bottom: 0.05em;
+}
+.prize-attribution {
+  margin-top: clamp(20px, 3vh, 36px);
+  font-family: var(--sans);
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.prize-result {
+  border-left: 1.5px solid var(--carmine);
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.prize-result .label { color: var(--carmine); }
+.prize-result h4 {
+  font-family: var(--serif);
+  font-weight: 500;
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 34px);
+  line-height: 1.15;
+  color: var(--ink);
+}
+.prize-result p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: clamp(13.5px, 1vw, 16px);
+  line-height: 1.55;
+}
+.prize-result__extra {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--rule);
+}
+.prize-result__extra-body {
+  margin: 10px 0 0 0;
+  font-family: var(--sans);
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
 @media (max-width: 900px) {
   .scorecard { grid-template-columns: repeat(2, 1fr); }
   .scene.divider .scene-body { grid-template-columns: 1fr; gap: 30px; }
+  .passport-grid { grid-template-columns: 1fr; }
+  .metric-stage { grid-template-columns: 1fr; }
+  .prize-stage { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
   .hero-sub { gap: 20px; }

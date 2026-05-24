@@ -8,6 +8,9 @@ import { Scene as SceneShell } from './Scene';
 import { HeroScene } from '@/components/scenes/HeroScene';
 import { DividerScene } from '@/components/scenes/DividerScene';
 import { FinaleScene } from '@/components/scenes/FinaleScene';
+import { PassportScene } from '@/components/scenes/PassportScene';
+import { MetricScene } from '@/components/scenes/MetricScene';
+import { PrizeScene } from '@/components/scenes/PrizeScene';
 
 type Props = { scene: Scene; index: number; total: number };
 
@@ -53,13 +56,46 @@ export function SceneRouter({ scene, index, total }: Props) {
       );
 
     case 'passport':
+      return (
+        <SceneShell
+          id={`s-${index + 1}-passport`}
+          label={scene.label}
+          step={scene.step}
+          className="passport"
+        >
+          <PassportScene data={scene} index={index} total={total} />
+        </SceneShell>
+      );
+
     case 'metric':
+      return (
+        <SceneShell
+          id={`s-${index + 1}-metric`}
+          label={scene.label}
+          step={scene.step}
+          className="metric"
+        >
+          <MetricScene data={scene} index={index} total={total} />
+        </SceneShell>
+      );
+
+    case 'prize':
+      return (
+        <SceneShell
+          id={`s-${index + 1}-prize`}
+          label={scene.label}
+          step={scene.step}
+          className="prize"
+        >
+          <PrizeScene data={scene} index={index} total={total} />
+        </SceneShell>
+      );
+
     case 'pin-horizontal':
     case 'pin-vertical':
-    case 'prize':
     case 'dock':
     case 'focus-card': {
-      // Эти типы свёрстаются в спринтах 3.3 и 4-6.
+      // Эти типы свёрстаются в спринтах 4-6.
       return (
         <SceneShell
           id={`s-${index + 1}-${scene.kind}`}
